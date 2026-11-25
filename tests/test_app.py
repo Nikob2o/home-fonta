@@ -164,6 +164,14 @@ def test_galerie_et_accueil(client):
     assert 'Voir la galerie' in accueil and 'Mes services' in accueil
 
 
+def test_statiques_versionnes(client):
+    """style.css et script.js portent ?v=<empreinte> : le cache « immutable » de nginx suit les déploiements."""
+    import re
+    page = client.get('/').get_data(as_text=True)
+    assert re.search(r'/static/style\.css\?v=[0-9a-f]{8}"', page)
+    assert re.search(r'/static/script\.js\?v=[0-9a-f]{8}"', page)
+
+
 def test_images_existent(client):
     from app import PHOTOS, TIRAGES
     for fichier, _ in PHOTOS + TIRAGES + [('ours.jpg', ''), ('Macro_briquet.jpg', '')]:

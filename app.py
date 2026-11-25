@@ -1,5 +1,7 @@
+import hashlib
 import os
 from datetime import date
+from functools import lru_cache
 
 import requests as http_client
 from flask import Flask, render_template, jsonify, request
@@ -112,6 +114,26 @@ def acces_reserve():
     if code == 403:
         return render_template('acces-reserve.html'), 403
     return render_template('404.html', code=code), code
+
+
+@lru_cache(maxsize=None)
+def _empreinte(fichier):
+    """8 caractères du sha256 d'un fichier statique (None s'il n'existe pas)."""
+    chemin = os.path.join(app.static_folder, fichier)
+    if not os.path.isfile(chemin):
+        return None
+    with open(chemin, 'rb') as f:
+        return hashlib.sha256(f.read()).hexdigest()[:8]
+
+
+@app.url_defaults
+def version_statique(endpoint, values):
+    # Le nginx de l'image sert /static/ en « immutable » pendant 7 jours : sans ce
+    # ?v=, un navigateur garderait l'ancien style.css après un déploiement.
+    if endpoint == 'static' and 'filename' in values:
+        empreinte = _empreinte(values['filename'])
+        if empreinte:
+            values['v'] = empreinte
 
 
 @app.context_processor
