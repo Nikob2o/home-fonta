@@ -1,0 +1,21 @@
+{# Barre de navigation, incluse par base.html : plus de fetch de /menu au chargement. #}
+{% set liens = [
+  ('presentation', 'Présentation', ['presentation']),
+  ('galerie', 'Galerie', ['galerie']),
+  ('services', 'Services', ['services', 'services_prives']),
+  ('attack_map', 'Carte', ['attack_map']),
+] %}
+<header class="entete">
+  <a class="marque" href="{{ url_for('index') }}">
+    <img src="{{ url_for('static', filename='images/ours.jpg') }}" alt="" width="36" height="36">
+    <span>Home-Fonta</span>
+  </a>
+  <button class="nav-bouton" type="button" aria-expanded="false" aria-controls="nav-principale" aria-label="Ouvrir le menu">
+    <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><path d="M4 7h16"></path><path d="M4 12h16"></path><path d="M4 17h16"></path></svg>
+  </button>
+  <nav class="nav" id="nav-principale" aria-label="Navigation principale">
+    {% for endpoint, libelle, actifs in liens %}
+    <a href="{{ url_for(endpoint) }}"{% if request.endpoint in actifs %} class="actif" aria-current="page"{% endif %}>{{ libelle }}</a>
+    {% endfor %}
+  </nav>
+</header>

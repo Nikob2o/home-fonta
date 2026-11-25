@@ -1,0 +1,13 @@
+{% extends 'base.html' %}
+{% block titre %}Accès réservé{% endblock %}
+{% block classe_page %}page-404{% endblock %}
+{% block contenu %}
+<main class="section section-etroite">
+  <p class="legende">Erreur 403</p>
+  <h1>Accès réservé</h1>
+  <p class="chapo">Cette page n’est accessible que depuis le réseau de la maison ou par Tailscale.</p>
+  <div class="boutons">
+    <a class="btn btn-secondaire" href="{{ url_for('services') }}">Voir les services publics</a>
+  </div>
+</main>
+{% endblock %}

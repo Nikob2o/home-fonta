@@ -1,8 +1,124 @@
 import os
+from datetime import date
+
 import requests as http_client
 from flask import Flask, render_template, jsonify, request
 
 app = Flask(__name__, static_url_path='/static', static_folder='static', template_folder='templates')
+
+# --- Contenu des pages (refonte validée par Nicolas le 25/11/2026) -------------
+# Les données vivent ici plutôt que dans les gabarits : une photo ou un service
+# s'ajoute en une ligne, et les tests peuvent vérifier les listes.
+
+# Galerie : (fichier dans static/images, légende de tirage). Ordre de la maquette.
+PHOTOS = [
+    ('pointe-du-raz-coie-lactée.jpg', 'Pointe du Raz · Voie lactée'),
+    ('aigle.jpg', 'Aigle'),
+    ('Bust.jpg', 'Buste'),
+    ('Cascade.jpg', 'Cascade'),
+    ('Criquet.jpg', 'Criquet'),
+    ('Dome.jpg', 'Dôme'),
+    ('Eglise_avion.jpg', 'Église et avion'),
+    ('Gavarnie3.jpg', 'Gavarnie'),
+    ('lune_couple.jpg', 'Lune et couple'),
+    ('m31_first_z6.jpg', 'M31 · galaxie d’Andromède'),
+    ('Macro_briquet.jpg', 'Macro · briquet et allumette'),
+    ('Mountain2.jpg', 'Montagne'),
+    ('Mt-St-Michel-nuit.jpg', 'Mont Saint-Michel · nuit'),
+    ('Parachute.jpg', 'Parachute'),
+    ('Pluie-branche.jpg', 'Pluie sur une branche'),
+    ('pyrénées.jpg', 'Pyrénées'),
+    ('Seceda3.jpg', 'Seceda'),
+    ('turin1.jpg', 'Turin'),
+    ('venise_night.jpg', 'Venise · nuit'),
+    ('venise_night2.jpg', 'Venise · nuit'),
+]
+
+# Accueil : les 4 tirages mis en avant sous la flamme.
+TIRAGES = [
+    ('pointe-du-raz-coie-lactée.jpg', 'Pointe du Raz · Voie lactée'),
+    ('Mt-St-Michel-nuit.jpg', 'Mont Saint-Michel · nuit'),
+    ('Gavarnie3.jpg', 'Gavarnie'),
+    ('venise_night2.jpg', 'Venise · nuit'),
+]
+
+
+def _groupe(titre, services):
+    """Un groupe de services ; l'URL se déduit de l'hôte, toujours en https."""
+    return {'titre': titre, 'services': [
+        {'nom': nom, 'desc': desc, 'hote': hote, 'acces': acces, 'url': f'https://{hote}'}
+        for nom, desc, hote, acces in services
+    ]}
+
+
+# (nom, description, hôte, accès). Plex est retiré : remplacé par Atnoflix.
+SERVICES_PUBLICS = [
+    _groupe('Regarder et lire', [
+        ('Atnoflix', 'Films et séries en streaming', 'atnoflix.home-fonta.fr', 'compte'),
+        ('Demandes', 'Demander un film ou une série', 'overseerr.home-fonta.fr', 'compte'),
+        ('Manga', 'Bibliothèque de mangas', 'manga.home-fonta.fr', 'compte'),
+        ('Blog', 'Learning infra k3s, le récit de mon infrastructure', 'blog.home-fonta.fr', 'ouvert'),
+    ]),
+    _groupe('Famille et amis', [
+        ('Famille', 'Arbre et histoire de la famille', 'famille.home-fonta.fr', 'protégé'),
+        ('PremierRang', 'Alertes cinéma et trails', 'premier-rang.home-fonta.fr', 'invitation'),
+        ('ARNrc', 'Salon de discussion IRC dans le navigateur', 'arnrc.home-fonta.fr', 'ouvert'),
+    ]),
+    _groupe('Outils', [
+        ('ntfy', 'Serveur de notifications, à utiliser depuis l’appli ntfy', 'ntfy.home-fonta.fr', 'appli'),
+    ]),
+]
+
+# Page réservée au LAN et à Tailscale (restriction posée côté ingress par ops).
+SERVICES_PRIVES = [
+    _groupe('Maison', [
+        ('Home Assistant', 'Domotique', 'ha.home-fonta.fr', 'LAN'),
+        ('Fonas', 'Le NAS', 'fonas.home-fonta.fr', 'LAN'),
+        ('Pi-hole', 'DNS et blocage des publicités', 'pihole.home-fonta.fr', 'compte'),
+    ]),
+    _groupe('Cluster', [
+        ('ArgoCD', 'Déploiement GitOps du cluster', 'argo.home-fonta.fr', 'LAN'),
+        ('Grafana', 'Métriques et tableaux de bord', 'grafana.home-fonta.fr', 'compte'),
+        ('Laneyes', 'Inventaire des appareils du réseau', 'laneyes.home-fonta.fr', 'compte'),
+    ]),
+    _groupe('Médias', [
+        ('Radarr', 'Films', 'radarr.home-fonta.fr', 'compte'),
+        ('Sonarr', 'Séries', 'sonarr.home-fonta.fr', 'compte'),
+        ('Sonarr anime', 'Séries d’animation', 'sonarr-anime.home-fonta.fr', 'compte'),
+        ('Suwayomi', 'Sources de mangas', 'scan.home-fonta.fr', 'LAN'),
+    ]),
+    _groupe('Sécurité', [
+        ('Passbolt', 'Gestionnaire de mots de passe', 'passbolt.home-fonta.fr', 'compte'),
+    ]),
+]
+
+
+@app.before_request
+def acces_reserve():
+    """Pages d'erreur demandées par l'ingress (custom-http-errors), avant tout routage.
+
+    L'ingress refuse /services/prives hors LAN et Tailscale, puis redemande la page
+    d'erreur au service : requête réécrite en « / », avec X-Code (le code à renvoyer au
+    client) et X-Original-URI. Dès que X-Code est là, on répond une page d'erreur et
+    rien d'autre : la page privée ne doit jamais sortir sur cette requête.
+    X-Original-URI n'est JAMAIS lu ici : router dessus reconstituerait la page privée.
+    X-Code n'autorise rien : un client qui le pose lui-même n'obtient qu'une page de refus.
+    """
+    x_code = request.headers.get('X-Code')
+    if x_code is None:
+        return None
+    # Valeur absurde ou hors erreurs HTTP : on refuse quand même, en 403.
+    code = int(x_code) if x_code.isdigit() and 400 <= int(x_code) <= 599 else 403
+    if code == 403:
+        return render_template('acces-reserve.html'), 403
+    return render_template('404.html', code=code), code
+
+
+@app.context_processor
+def contexte_commun():
+    # L'année du pied de page suit l'horloge : plus de « © 2025 » figé.
+    return {'annee': date.today().year}
+
 
 # URL interne de Loki dans le cluster K8s (configurable via variable d'env)
 LOKI_URL = os.environ.get('LOKI_URL', 'http://loki.loki.svc.cluster.local:3100')
@@ -14,7 +130,7 @@ SERVER_LON = 1.44
 
 @app.route('/')
 def index():
-    return render_template('index.html')
+    return render_template('index.html', tirages=TIRAGES)
 
 
 @app.route('/presentation')
@@ -24,12 +140,17 @@ def presentation():
 
 @app.route('/galerie')
 def galerie():
-    return render_template('galerie.html')
+    return render_template('galerie.html', photos=PHOTOS)
 
 
 @app.route('/services')
 def services():
-    return render_template('services.html')
+    return render_template('services.html', groupes=SERVICES_PUBLICS, onglet='publics')
+
+
+@app.route('/services/prives')
+def services_prives():
+    return render_template('services.html', groupes=SERVICES_PRIVES, onglet='prives')
 
 
 @app.route('/map')
@@ -119,11 +240,6 @@ def map_data():
         'top_countries': [{'country': c, 'hits': h} for c, h in top_countries],
         'server': {'lat': SERVER_LAT, 'lon': SERVER_LON}
     })
-
-
-@app.route('/menu')
-def menu():
-    return render_template('menu.html')
 
 
 @app.errorhandler(404)

@@ -1,333 +1,468 @@
-/* === IMPORT DES POLICES === */
-@import url('https://fonts.googleapis.com/css2?family=Cinzel:wght@400;600;700&family=Lora:wght@400;500&display=swap');
+/* =============================================================================
+   Home-Fonta.fr — feuille de style (refonte du 25/11/2026)
 
-/* === RESET GÉNÉRAL === */
-* {
-  margin: 0;
-  padding: 0;
-  box-sizing: border-box;
+   Direction : photo de nuit en pose longue. Neutres chauds de chambre noire,
+   un seul accent ambre pris à la flamme. La légende de tirage, en mono,
+   sous chaque photo, sert de signature.
+
+   Méthode : unslop by @heydamir, CC BY 4.0
+   (Damir Sokolovsky — https://creativecommons.org/licenses/by/4.0/)
+
+   Règles tenues partout :
+   - grille de 4 px pour les marges, espacements et hauteurs ;
+   - une seule courbe d'animation (--courbe) ;
+   - aucun scale au survol, aucune lueur, aucun text-shadow.
+   Les polices viennent de Google Fonts (lien dans templates/base.html).
+   ============================================================================= */
+
+:root {
+  /* Couleurs */
+  --fond: #161513;
+  --fond-profond: #12110f;      /* texte sur bouton clair, piste des onglets */
+  --carte: #1c1a18;
+  --releve: #262421;            /* surface relevée : bouton secondaire, onglet actif */
+  --releve-survol: #2e2b27;
+  --ligne-survol: #232120;
+  --texte: #efe9de;
+  --texte-2: #aaa398;
+  --texte-3: #8a847a;
+  --filet: rgba(239, 233, 222, 0.08);
+  --accent: #e39a4c;
+
+  /* Polices */
+  --titre: 'Instrument Serif', Georgia, serif;
+  --ui: 'Instrument Sans', system-ui, sans-serif;
+  --mono: 'IBM Plex Mono', ui-monospace, monospace;
+  --deus: 'Cinzel', Georgia, serif;
+
+  /* Mouvement : une seule courbe pour tout le site */
+  --courbe: cubic-bezier(0.22, 1, 0.36, 1);
+  --duree: 160ms;
+
+  --largeur: 1440px;
+  --gouttiere: 32px;
 }
 
-/* === CORPS PRINCIPAL === */
+*, *::before, *::after { box-sizing: border-box; }
+
+html { -webkit-text-size-adjust: 100%; }
+
 body {
-  font-family: 'Cinzel', serif;
-  color: #fff;
-  background: url("/static/images/Macro_briquet.jpg") no-repeat center center fixed;
-  background-size: cover;
-  background-attachment: fixed;
+  margin: 0;
   min-height: 100vh;
-  overflow-x: hidden;
   display: flex;
   flex-direction: column;
+  background-color: var(--fond);
+  color: var(--texte);
+  font-family: var(--ui);
+  font-size: 16px;
+  line-height: 1.5;
+}
+
+body > main { flex: 1; }
+
+img { display: block; max-width: 100%; }
+
+a { color: var(--texte); text-decoration: none; }
+a:hover { color: #ffffff; }
+
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 4px; }
+
+h1, h2 { font-family: var(--titre); font-weight: 400; margin: 0; }
+
+h1 { font-size: 48px; line-height: 1.1; letter-spacing: -0.02em; }
+
+/* La légende de tirage : la signature du site. */
+.legende {
+  margin: 0;
+  font-family: var(--mono);
+  font-size: 12px;
+  line-height: 16px;
+  color: var(--texte-3);
+  font-variant-numeric: tabular-nums;
+}
+
+.chapo {
+  margin: 0;
+  max-width: 36rem;
+  font-size: 17px;
+  line-height: 28px;
+  color: var(--texte-2);
+}
+
+.lien-accent { font-size: 15px; color: var(--accent); }
+.lien-accent:hover { color: var(--texte); }
+
+/* --- Mise en page ---------------------------------------------------------- */
+
+.section {
+  width: 100%;
+  max-width: var(--largeur);
+  margin: 0 auto;
+  padding: 64px var(--gouttiere) 96px;
+}
+
+.section-etroite { max-width: 960px; }
+
+.section-titre {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
   justify-content: space-between;
-  text-shadow: 0 0 8px rgba(0, 0, 0, 0.6);
+  gap: 16px;
+  margin-bottom: 40px;
 }
 
-/* === DÉCORATIONS === */
-body::after {
-  content: "";
-  position: fixed;
-  inset: 0;
-  opacity: 0.05;
-  pointer-events: none;
-  z-index: 0;
+/* --- Barre de navigation --------------------------------------------------- */
+
+.entete {
+  position: relative;
+  z-index: 20;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  width: 100%;
+  max-width: var(--largeur);
+  margin: 0 auto;
+  padding: 24px var(--gouttiere);
 }
 
-body::before {
-  content: "✠ Deus Vult ✠";
-  position: fixed;
-  bottom: 10px;
-  right: 20px;
-  font-family: 'Cinzel', serif;
-  font-size: 0.9rem;
-  color: rgba(255, 255, 255, 0.25);
-  letter-spacing: 2px;
-  pointer-events: none;
-  z-index: 0;
+.marque { display: flex; align-items: center; gap: 12px; }
+.marque img {
+  width: 36px;
+  height: 36px;
+  border-radius: 8px;
+  object-fit: cover;
+  object-position: 50% 55%;
+}
+.marque span { font-size: 17px; font-weight: 500; }
+
+.nav { display: flex; flex-wrap: wrap; align-items: center; gap: 28px; font-size: 15px; }
+.nav a { color: var(--texte-2); transition: color var(--duree) var(--courbe); }
+.nav a:hover, .nav a.actif { color: var(--texte); }
+
+.nav-bouton {
+  display: none;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border: 1px solid var(--filet);
+  border-radius: 10px;
+  background-color: var(--releve);
+  color: var(--texte);
+  cursor: pointer;
+  transition: background-color var(--duree) var(--courbe);
+}
+.nav-bouton:hover { background-color: var(--releve-survol); }
+
+/* Sur mobile, le menu se replie derrière le bouton (seulement si JavaScript tourne). */
+@media (max-width: 720px) {
+  :root { --gouttiere: 16px; }
+  .js .nav-bouton { display: inline-flex; }
+  .js .nav {
+    display: none;
+    width: 100%;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 0;
+    padding: 8px 0;
+    border-top: 1px solid var(--filet);
+  }
+  .js .entete.ouvert .nav { display: flex; }
+  .js .nav a { display: flex; align-items: center; min-height: 44px; font-size: 16px; }
 }
 
-/* === MENU LATÉRAL === */
-.sidebar {
-  position: fixed;
-  top: 0;
-  left: -260px;
-  width: 220px;
-  height: 100%;
-  backdrop-filter: blur(8px);
-  box-shadow: 2px 0 12px rgba(255, 255, 255, 0.3);
+/* --- Boutons --------------------------------------------------------------- */
+
+.boutons { display: flex; flex-wrap: wrap; gap: 12px; padding-top: 8px; }
+
+.btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  height: 48px;
+  padding: 0 20px;
+  border-radius: 10px;
+  font-size: 15px;
+  font-weight: 500;
+  transition: background-color var(--duree) var(--courbe), color var(--duree) var(--courbe);
+}
+
+.btn-primaire { background-color: var(--texte); color: var(--fond-profond); }
+.btn-primaire:hover { background-color: #ffffff; color: var(--fond-profond); }
+
+.btn-secondaire {
+  background-color: var(--releve);
+  border: 1px solid var(--filet);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08);
+  color: var(--texte);
+}
+.btn-secondaire:hover { background-color: var(--releve-survol); color: var(--texte); }
+
+/* --- Accueil : la flamme en plein écran ------------------------------------ */
+
+/* La barre passe par-dessus la photo au lieu de la pousser vers le bas. */
+.page-accueil .entete { position: absolute; top: 0; left: 0; right: 0; }
+
+.hero {
+  position: relative;
+  display: flex;
+  align-items: flex-end;
+  min-height: 100vh;
+  min-height: 100svh;
+  /* Voile neutre à gauche (lisibilité du titre) et en bas (raccord avec le fond). */
+  background-image:
+    linear-gradient(90deg, rgba(18, 17, 15, 0.92) 0%, rgba(18, 17, 15, 0.55) 38%, rgba(18, 17, 15, 0) 62%),
+    linear-gradient(0deg, rgba(22, 21, 19, 1) 0%, rgba(22, 21, 19, 0) 28%),
+    url('images/Macro_briquet.jpg');
+  background-size: cover;
+  background-position: 62% 30%;
+}
+
+.hero-contenu {
   display: flex;
   flex-direction: column;
-  justify-content: center;
-  padding: 20px;
-  background-color: rgba(5, 5, 5, 0.85);
-  z-index: 1000;
-  transition: left 0.3s ease-in-out;
+  gap: 24px;
+  width: 100%;
+  max-width: var(--largeur);
+  margin: 0 auto;
+  padding: 0 var(--gouttiere) 112px;
 }
+.hero-contenu > * { max-width: 600px; }
 
-.sidebar.show {
-  left: 0;
-}
+.hero h1 { font-size: 68px; line-height: 1.04; letter-spacing: -0.02em; }
+.hero-contenu p { margin: 0; max-width: 34rem; font-size: 19px; line-height: 32px; color: var(--texte-2); }
 
-.sidebar a {
-  display: block;
-  font-family: 'Cinzel', serif;
-  background: rgba(255, 255, 255, 0.1);
-  color: #fff;
-  text-decoration: none;
-  margin: 10px 0;
-  padding: 12px 15px;
-  border-radius: 8px;
-  text-align: center;
-  border: 1px solid rgba(255, 255, 255, 0.2);
-  transition: all 0.3s ease;
-}
+.hero-legende { position: absolute; right: var(--gouttiere); bottom: 40px; }
 
-.sidebar a:hover {
-  background: rgba(255, 255, 255, 0.25);
-  transform: scale(1.05);
-}
+.tirages { padding-top: 64px; }
+.tirages .section-titre { margin-bottom: 32px; }
+.tirages h2 { font-size: 36px; line-height: 1.15; }
 
-/* === BOUTON MENU (☰) === */
-.menu-toggle {
-  position: fixed;
-  top: 20px;
-  left: 20px;
-  background-color: rgba(255, 255, 255, 0.25);
-  border: 1px solid rgba(255, 255, 255, 0.4);
-  border-radius: 50%;
-  padding: 10px 13px;
-  font-size: 1.3em;
-  color: #fff;
-  cursor: pointer;
-  z-index: 1300;
-  backdrop-filter: blur(4px);
-  transition: all 0.3s ease;
-  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.3);
-}
-
-.menu-toggle:hover {
-  background-color: rgba(255, 255, 255, 0.4);
-  transform: scale(1.05);
-}
-
-.menu-toggle:active {
-  transform: scale(0.95);
-}
-
-
-/* === OVERLAY === */
-.overlay {
-  position: fixed;
-  inset: 0;
-  background: rgba(0, 0, 0, 0.4);
-  backdrop-filter: blur(3px);
-  opacity: 0;
-  visibility: hidden;
-  transition: opacity 0.3s ease;
-  z-index: 900;
-}
-
-.overlay.show {
-  opacity: 1;
-  visibility: visible;
-}
-
-/* === CONTENU === */
-main.content {
-  z-index: 10;
-  text-align: center;
-  margin-top: 100px;
-  transition: margin-left 0.3s ease-in-out;
-  color: #fdfdfd;
-  text-shadow: 0 0 10px rgba(0,0,0,0.8);
-}
-
-.sidebar.show ~ main.content {
-  margin-left: 220px;
-}
-
-/* === TITRES & TEXTES === */
-h1 {
-  font-family: 'Cinzel', serif;
-  font-weight: 700;
-  font-size: 3em;
-  margin-bottom: 20px;
-  color: #fff;
-}
-
-p {
-  font-family: 'Lora', serif;
-  font-size: 1.2em;
-  color: #f5f5f5;
-}
-
-/* === FOOTER === */
-footer {
-  text-align: center;
-  padding: 15px;
-  background: rgba(0, 0, 0, 0.5);
-  backdrop-filter: blur(6px);
-  font-size: 0.9em;
-  color: #ddd;
-  text-shadow: 0 0 4px rgba(0,0,0,0.8);
-  z-index: 10;
-}
-
-/* === GALERIE === */
-.gallery, .gallery-fullscreen {
+.tirages-grille {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
-  gap: 20px;
-  padding: 40px;
-  justify-content: center;
+  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+  gap: 24px;
 }
 
-.gallery img, .gallery-fullscreen img {
+.tirage { display: flex; flex-direction: column; gap: 12px; margin: 0; }
+.tirage img {
   width: 100%;
-  height: auto;
-  border-radius: 10px;
-  box-shadow: 0 4px 10px rgba(0, 0, 0, 0.3);
-  transition: transform 0.3s ease, box-shadow 0.3s ease;
-  cursor: pointer;
-  object-fit: cover;
+  border-radius: 12px;
+  transition: opacity var(--duree) var(--courbe);
+}
+.tirages-grille .tirage img { aspect-ratio: 4 / 5; object-fit: cover; }
+.tirage:hover img { opacity: 0.88; }
+
+@media (max-width: 720px) {
+  .hero h1 { font-size: 44px; }
+  .hero-contenu { padding-bottom: 96px; }
+  .hero-contenu p { font-size: 17px; line-height: 28px; }
+  .hero-legende { bottom: 24px; }
 }
 
-.gallery img:hover, .gallery-fullscreen img:hover {
-  transform: scale(1.05);
-  box-shadow: 0 6px 16px rgba(0, 0, 0, 0.4);
-}
+/* --- Galerie : colonnes, légendes en mono ---------------------------------- */
 
-.gallery-fullscreen img {
+.galerie-colonnes { column-width: 320px; column-gap: 24px; }
+.galerie-colonnes .tirage { break-inside: avoid; margin-bottom: 32px; }
+.galerie-colonnes img { height: auto; }
+
+.tirage-ouvrir {
+  display: block;
   width: 100%;
-  height: 200px; /* hauteur uniforme pour toutes les miniatures */
-  object-fit: cover; /* découpe l'image pour remplir le cadre */
-  border-radius: 10px;
-  box-shadow: 0 4px 10px rgba(0, 0, 0, 0.3);
-  transition: transform 0.15s ease, box-shadow 0.15s ease;
-  will-change: transform;
-  cursor: pointer;
+  padding: 0;
+  border: 0;
+  border-radius: 12px;
+  background: none;
+  cursor: zoom-in;
 }
 
-.gallery-fullscreen img:hover {
-  transform: scale(1.05);
-  box-shadow: 0 6px 16px rgba(0, 0, 0, 0.4);
-}
-
-/* === LIGHTBOX === */
 .lightbox {
-  display: none;
   position: fixed;
   inset: 0;
-  background: rgba(0, 0, 0, 0.85);
-  justify-content: center;
-  align-items: center;
-  z-index: 2000;
-}
-
-.lightbox.show {
+  z-index: 100;
   display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 16px;
+  padding: 64px 16px;
+  background-color: rgba(18, 17, 15, 0.96);
+}
+.lightbox[hidden] { display: none; }
+
+.lightbox-tirage {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+  min-width: 0;
+  margin: 0;
+}
+.lightbox-tirage img {
+  max-width: min(100%, 1600px);
+  max-height: calc(100vh - 160px);
+  object-fit: contain;
+  border-radius: 4px;
 }
 
-.lightbox img {
-  max-width: 90%;
-  max-height: 90%;
+.lightbox button {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border: 1px solid var(--filet);
   border-radius: 10px;
-  box-shadow: 0 0 25px rgba(0,0,0,0.8);
-}
-
-.lightbox .close,
-.lightbox .prev,
-.lightbox .next {
-  position: absolute;
-  color: white;
-  font-size: 2em;
+  background-color: var(--releve);
+  color: var(--texte);
   cursor: pointer;
-  user-select: none;
+  transition: background-color var(--duree) var(--courbe);
+}
+.lightbox button:hover { background-color: var(--releve-survol); }
+.lightbox .lightbox-fermer { position: absolute; top: 16px; right: 16px; }
+
+@media (max-width: 720px) {
+  .lightbox { padding: 72px 8px; }
+  .lightbox .lightbox-prec, .lightbox .lightbox-suiv { position: absolute; bottom: 16px; }
+  .lightbox .lightbox-prec { left: 16px; }
+  .lightbox .lightbox-suiv { right: 16px; }
 }
 
-.lightbox .close {
-  top: 20px;
-  right: 30px;
+/* --- Services : onglets, groupes, lignes ----------------------------------- */
+
+.page-services h1 { margin-bottom: 12px; }
+.page-services .chapo { margin-bottom: 32px; }
+
+.onglets {
+  display: inline-flex;
+  gap: 4px;
+  margin-bottom: 48px;
+  padding: 4px;
+  border: 1px solid var(--filet);
+  border-radius: 12px;
+  background-color: var(--fond-profond);
 }
 
-.lightbox .prev {
-  left: 40px;
-  top: 50%;
-  transform: translateY(-50%);
+.onglet {
+  display: inline-flex;
+  align-items: center;
+  height: 36px;
+  padding: 0 16px;
+  border-radius: 8px;
+  color: var(--texte-2);
+  font-size: 14px;
+  font-weight: 500;
+  transition: background-color var(--duree) var(--courbe), color var(--duree) var(--courbe);
+}
+.onglet:hover { color: var(--texte); }
+.onglet[aria-current="page"] {
+  background-color: var(--releve);
+  color: var(--texte);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08);
 }
 
-.lightbox .next {
-  right: 40px;
-  top: 50%;
-  transform: translateY(-50%);
+.groupes { display: flex; flex-direction: column; gap: 48px; }
+.groupe { display: flex; flex-direction: column; gap: 12px; }
+.groupe h2 {
+  font-family: var(--ui);
+  font-size: 14px;
+  line-height: 20px;
+  font-weight: 500;
+  color: var(--texte-2);
 }
 
-.presentation-content {
-  position: absolute;
-  top: 50%;
-  left: 50%;
-  transform: translate(-50%, -50%);
-  width: 80%;
-  max-width: 800px;
-  text-align: center;
-  color: #fff;
-  line-height: 1.8;
+.carte-liste {
+  overflow: hidden;
+  border: 1px solid var(--filet);
+  border-radius: 14px;
+  background-color: var(--carte);
 }
 
+.ligne {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 16px;
+  min-height: 64px;
+  padding: 12px 20px;
+  transition: background-color var(--duree) var(--courbe);
+}
+.ligne + .ligne { border-top: 1px solid var(--filet); }
+.ligne:hover { background-color: var(--ligne-survol); color: var(--texte); }
 
-/* === LOGO === */
-.menu-logo {
-  text-align: center;
-  margin-bottom: 30px;
+.ligne-texte { display: flex; flex: 999 1 320px; flex-direction: column; gap: 4px; min-width: 0; }
+.ligne-nom { font-size: 15px; line-height: 20px; font-weight: 500; }
+.ligne-desc { font-size: 14px; line-height: 20px; color: var(--texte-2); }
+
+.ligne-meta { display: flex; flex: 1 1 auto; align-items: center; justify-content: flex-end; gap: 16px; }
+.fleche { flex: none; color: var(--texte-3); transition: color var(--duree) var(--courbe); }
+.ligne:hover .fleche { color: var(--accent); }
+
+@media (max-width: 720px) {
+  .ligne-meta { justify-content: flex-start; flex-wrap: wrap; gap: 4px 12px; }
 }
 
-.menu-logo img {
-  width: 80px;
-  max-width: 100%;
-  height: auto;
-  border-radius: 50%;
-  box-shadow: 0 0 10px rgba(255, 255, 255, 0.3);
-  transition: transform 0.3s ease;
+/* --- Présentation ---------------------------------------------------------- */
+
+.presentation {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 64px;
+  padding-top: 80px;
 }
 
-@media (max-width: 480px) {
-  .menu-logo img {
-    width: 50px;
-  }
+.presentation-texte {
+  display: flex;
+  flex: 1 1 440px;
+  flex-direction: column;
+  gap: 24px;
+  min-width: 0;
+  max-width: 600px;
+}
+.presentation-texte h1 { font-size: 56px; line-height: 1.06; }
+.presentation-texte p { margin: 0; font-size: 17px; line-height: 28px; color: var(--texte-2); }
+
+.presentation-photo { display: flex; flex: 1 1 480px; flex-direction: column; gap: 12px; min-width: 0; margin: 0; }
+.presentation-photo img { width: 100%; aspect-ratio: 3 / 2; object-fit: cover; border-radius: 16px; }
+
+@media (max-width: 720px) {
+  .presentation { gap: 40px; padding-top: 40px; }
+  .presentation-texte h1 { font-size: 40px; }
+  .presentation-texte, .presentation-photo { flex-basis: 100%; }
 }
 
+/* --- 404 ------------------------------------------------------------------- */
 
-/* === LIENS SERVICES === */
-.link-list a {
-  display: inline-block;
-  margin: 10px;
-  padding: 15px 25px;
-  background: rgba(0,0,0,0.7);
-  border-radius: 10px;
-  color: white;
-  font-weight: 600;
-  text-decoration: none;
-  transition: 0.3s;
-  border: 1px solid rgba(255,255,255,0.2);
+.page-404 main { display: flex; flex-direction: column; gap: 16px; padding-top: 96px; }
+
+/* --- Pied de page ---------------------------------------------------------- */
+
+.pied { border-top: 1px solid var(--filet); }
+
+.pied-contenu {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  max-width: var(--largeur);
+  margin: 0 auto;
+  padding: 24px var(--gouttiere);
+  font-size: 13px;
+  line-height: 20px;
+  color: var(--texte-3);
 }
 
-.link-list a:hover {
-  background: rgba(255,255,255,0.15);
-  transform: scale(1.05);
+/* Cinzel ne sert qu'ici. */
+.deus-vult { font-family: var(--deus); letter-spacing: 0.06em; }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { transition-duration: 0ms !important; }
 }
-
-/* === RESPONSIVE === */
-@media (max-width: 768px) {
-  .sidebar.show ~ main.content {
-    margin-left: 0;
-  }
-
-  h1 {
-    font-size: 2.2em;
-  }
-
-  p {
-    font-size: 1em;
-  }
-}
-

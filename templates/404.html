@@ -1,47 +1,19 @@
-<!DOCTYPE html>
-<html lang="fr">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Page non trouvée</title>
-    <style>
-        body {
-            background-color: #f2f2f2;
-            color: #333;
-            font-family: Arial, sans-serif;
-            display: flex;
-            justify-content: center;
-            align-items: center;
-            height: 100vh;
-            margin: 0;
-        }
-        .container {
-            text-align: center;
-        }
-        h1 {
-            font-size: 72px;
-            margin-bottom: 24px;
-        }
-        p {
-            font-size: 24px;
-            margin-bottom: 16px;
-        }
-        a {
-            color: #007BFF;
-            text-decoration: none;
-            font-size: 18px;
-        }
-        a:hover {
-            text-decoration: underline;
-        }
-    </style>
-</head>
-<body>
-    <div class="container">
-        <h1>404</h1>
-        <p>Oops! La page que vous recherchez n'a pas pu être trouvée.</p>
-        <p><a href="/">Retour à la page d'accueil</a></p>
-    </div>
-</body>
-</html>
-
+{% extends 'base.html' %}
+{% block titre %}Page introuvable{% endblock %}
+{% block classe_page %}page-404{% endblock %}
+{% block contenu %}
+<main class="section section-etroite">
+  {% set code = code|default(404) %}
+  <p class="legende">Erreur {{ code }}</p>
+  {% if code == 404 %}
+  <h1>Cette page n’existe pas</h1>
+  <p class="chapo">Le lien est peut-être ancien, ou l’adresse mal saisie.</p>
+  {% else %}
+  <h1>Page indisponible</h1>
+  <p class="chapo">Le service ne répond pas pour le moment. Réessayez dans quelques instants.</p>
+  {% endif %}
+  <div class="boutons">
+    <a class="btn btn-primaire" href="{{ url_for('index') }}">Retour à l’accueil</a>
+  </div>
+</main>
+{% endblock %}

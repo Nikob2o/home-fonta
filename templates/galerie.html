@@ -1,96 +1,37 @@
-<!DOCTYPE html>
-<html lang="fr">
-<head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Galerie - Home-Fonta.fr</title>
-  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
-  <link rel="icon" href="{{ url_for('static', filename='images/ours.jpg') }}" type="image/png">
-</head>
-<body class="galerie">
-  <!-- Emplacement du menu -->
-  <div id="menu-placeholder"></div>
-  
-  <main class="content">
-    <h1>Galerie Photos</h1>
-    <div class="gallery-fullscreen">
-      <img loading="lazy" src="{{ url_for('static', filename='images/aigle.jpg') }}" alt="Aigle">
-      <img loading="lazy" src="{{ url_for('static', filename='images/Bust.jpg') }}" alt="Buste">
-      <img loading="lazy" src="{{ url_for('static', filename='images/Cascade.jpg') }}" alt="Cascade">
-      <img loading="lazy" src="{{ url_for('static', filename='images/Criquet.jpg') }}" alt="Criquet">
-      <img loading="lazy" src="{{ url_for('static', filename='images/Dome.jpg') }}" alt="Dôme">
-      <img loading="lazy" src="{{ url_for('static', filename='images/Eglise_avion.jpg') }}" alt="Église avion">
-      <img loading="lazy" src="{{ url_for('static', filename='images/Gavarnie3.jpg') }}" alt="Gavarnie">
-      <img loading="lazy" src="{{ url_for('static', filename='images/lune_couple.jpg') }}" alt="Lune couple">
-      <img loading="lazy" src="{{ url_for('static', filename='images/m31_first_z6.jpg') }}" alt="M31">
-      <img loading="lazy" src="{{ url_for('static', filename='images/Macro_briquet.jpg') }}" alt="Macro briquet">
-      <img loading="lazy" src="{{ url_for('static', filename='images/Mountain2.jpg') }}" alt="Montagne">
-      <img loading="lazy" src="{{ url_for('static', filename='images/Mt-St-Michel-nuit.jpg') }}" alt="Mont Saint-Michel">
-      <img loading="lazy" src="{{ url_for('static', filename='images/Parachute.jpg') }}" alt="Parachute">
-      <img loading="lazy" src="{{ url_for('static', filename='images/Pluie-branche.jpg') }}" alt="Pluie branche">
-      <img loading="lazy" src="{{ url_for('static', filename='images/pointe-du-raz-coie-lactée.jpg') }}" alt="Pointe du Raz">
-      <img loading="lazy" src="{{ url_for('static', filename='images/pyrénées.jpg') }}" alt="Pyrénées">
-      <img loading="lazy" src="{{ url_for('static', filename='images/Seceda3.jpg') }}" alt="Seceda">
-      <img loading="lazy" src="{{ url_for('static', filename='images/turin1.jpg') }}" alt="Turin">
-      <img loading="lazy" src="{{ url_for('static', filename='images/venise_night.jpg') }}" alt="Venise nuit">
-      <img loading="lazy" src="{{ url_for('static', filename='images/venise_night2.jpg') }}" alt="Venise nuit 2">
-    </div>
+{% extends 'base.html' %}
+{% block titre %}Galerie{% endblock %}
+{% block classe_page %}page-galerie{% endblock %}
+{% block contenu %}
+<main class="section">
+  <div class="section-titre">
+    <h1>Galerie</h1>
+    <p class="legende">{{ photos|length }} photos</p>
+  </div>
+  <div class="galerie-colonnes">
+    {% for fichier, legende in photos %}
+    <figure class="tirage">
+      <button class="tirage-ouvrir" type="button" data-index="{{ loop.index0 }}" aria-label="Agrandir : {{ legende }}">
+        <img loading="lazy" src="{{ url_for('static', filename='images/' ~ fichier) }}" alt="{{ legende }}">
+      </button>
+      <figcaption class="legende">{{ legende }}</figcaption>
+    </figure>
+    {% endfor %}
+  </div>
 
-    <!-- Lightbox -->
-    <div id="lightbox" class="lightbox">
-      <span class="close">&times;</span>
+  <div id="lightbox" class="lightbox" role="dialog" aria-modal="true" aria-label="Photo agrandie" hidden>
+    <button class="lightbox-fermer" type="button" aria-label="Fermer">
+      <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><path d="M6 6l12 12"></path><path d="M18 6L6 18"></path></svg>
+    </button>
+    <button class="lightbox-prec" type="button" aria-label="Photo précédente">
+      <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M15 6l-6 6 6 6"></path></svg>
+    </button>
+    <figure class="lightbox-tirage">
       <img id="lightbox-img" src="" alt="">
-      <button class="prev">&#10094;</button>
-      <button class="next">&#10095;</button>
-    </div>
-  </main>
-  
-  <footer>
-    Hébergé en France — © 2025 Home-Fonta.fr
-  </footer>
-  
-  <!-- Chargement du menu -->
-  <script>
-    document.addEventListener("DOMContentLoaded", () => {
-      fetch("/menu")
-        .then(res => {
-          if (!res.ok) throw new Error("Erreur HTTP " + res.status);
-          return res.text();
-        })
-        .then(html => {
-          const placeholder = document.getElementById("menu-placeholder");
-          if (placeholder) {
-            placeholder.innerHTML = html;
-          }
-          
-          const toggleButton = document.createElement("button");
-          toggleButton.classList.add("menu-toggle");
-          toggleButton.textContent = "☰";
-          document.body.appendChild(toggleButton);
-          
-          const overlay = document.createElement("div");
-          overlay.classList.add("overlay");
-          document.body.appendChild(overlay);
-          
-          setTimeout(() => {
-            const sidebar = document.querySelector(".sidebar");
-            if (!sidebar) return;
-            
-            const toggleMenu = () => {
-              sidebar.classList.toggle("show");
-              overlay.classList.toggle("show");
-            };
-            
-            toggleButton.addEventListener("click", toggleMenu);
-            overlay.addEventListener("click", toggleMenu);
-          }, 100);
-        })
-        .catch(err => {
-          console.error("Erreur menu:", err);
-        });
-    });
-  </script>
-  
-  <script src="{{ url_for('static', filename='script.js') }}"></script>
-</body>
-</html>
+      <figcaption id="lightbox-legende" class="legende"></figcaption>
+    </figure>
+    <button class="lightbox-suiv" type="button" aria-label="Photo suivante">
+      <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"></path></svg>
+    </button>
+  </div>
+</main>
+{% endblock %}

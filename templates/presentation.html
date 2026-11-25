@@ -1,73 +1,21 @@
-<!DOCTYPE html>
-<html lang="fr">
-<head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Présentation - Home-Fonta.fr</title>
-  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
-  <link rel="icon" href="{{ url_for('static', filename='images/ours.jpg') }}" type="image/png">
-</head>
-  <body class="page-presentation">
-  <!-- Emplacement du menu -->
-  <div id="menu-placeholder"></div>
-  
-  <main class="content">
-        	<div class="presentation-content">
-    		<h1>Présentation</h1>
-	    <p>
-	      Passionné par la technologie, la photo et l’automatisation.<br><br>
-	      Ce site rassemble mes projets, mes idées, et quelques clichés que j’ai réalisés.<br><br>
-        Voici mon premier projet, il consiste à me créer une infrastructure basée sur Kubernetes k3s.
-        Sur ce blog je vais expliquer étape par étape ce que j'ai fait pour arriver à mon objectif.<br><br>
-	    </p>
-      <div class="link-list">
-        <a href="https://blog.home-fonta.fr" target="_blank">Learning infra k3s</a>
-      </div>
-	 </div>
-  </main>
-  
-  <footer>
-    Hébergé en France — © 2025 Home-Fonta.fr
-  </footer>
-  
-  <!-- Chargement du menu -->
-  <script>
-    document.addEventListener("DOMContentLoaded", () => {
-      fetch("/menu")
-        .then(res => {
-          if (!res.ok) throw new Error("Erreur HTTP " + res.status);
-          return res.text();
-        })
-        .then(html => {
-          const placeholder = document.getElementById("menu-placeholder");
-          if (placeholder) placeholder.innerHTML = html;
-          
-          const toggleButton = document.createElement("button");
-          toggleButton.classList.add("menu-toggle");
-          toggleButton.textContent = "☰";
-          document.body.appendChild(toggleButton);
-          
-          const overlay = document.createElement("div");
-          overlay.classList.add("overlay");
-          document.body.appendChild(overlay);
-          
-          setTimeout(() => {
-            const sidebar = document.querySelector(".sidebar");
-            if (!sidebar) return;
-            
-            const toggleMenu = () => {
-              sidebar.classList.toggle("show");
-              overlay.classList.toggle("show");
-            };
-            
-            toggleButton.addEventListener("click", toggleMenu);
-            overlay.addEventListener("click", toggleMenu);
-          }, 100);
-        })
-        .catch(err => console.error("Erreur menu:", err));
-    });
-  </script>
-  
-  <script src="{{ url_for('static', filename='script.js') }}"></script>
-</body>
-</html>
+{% extends 'base.html' %}
+{% block titre %}Présentation{% endblock %}
+{% block classe_page %}page-presentation{% endblock %}
+{% block contenu %}
+<main class="section presentation">
+  <div class="presentation-texte">
+    <h1>La technologie, la photo et l’automatisation</h1>
+    <p>Ce site rassemble mes projets, mes idées et quelques clichés que j’ai réalisés.</p>
+    <p>Mon premier projet consiste à me construire une infrastructure basée sur Kubernetes k3s. Sur le blog, j’explique étape par étape ce que j’ai fait pour arriver à mon objectif.</p>
+    <div class="boutons">
+      <a class="btn btn-primaire" href="https://blog.home-fonta.fr" target="_blank" rel="noopener">Lire Learning infra k3s
+        <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M7 17 17 7"></path><path d="M7 7h10v10"></path></svg>
+      </a>
+    </div>
+  </div>
+  <figure class="presentation-photo">
+    <img src="{{ url_for('static', filename='images/m31_first_z6.jpg') }}" alt="M31, la galaxie d’Andromède">
+    <figcaption class="legende">M31 · galaxie d’Andromède</figcaption>
+  </figure>
+</main>
+{% endblock %}

@@ -1,22 +1,37 @@
 /* =============================================================================
-   Carte des connexions — Globe 3D
-   Thème sombre cohérent avec le reste du site home-fonta.fr
+   Carte des connexions — Globe 3D / carte 2D
+   Habillage aligné sur le reste du site (refonte du 25/11/2026) : la barre de
+   navigation, le pied de page, le panneau et les boutons prennent les couleurs
+   et polices de style.css. La carte elle-même (globe, Leaflet, tooltips) ne change pas.
    ============================================================================= */
 
-/* --- Page entière : fond noir, pas de scroll, pas de background-image --- */
+/* --- Page entière : pas de scroll, la carte occupe tout l'écran --- */
 body.map-page {
-  background: #000 !important;
-  background-image: none !important;
   overflow: hidden;
-  margin: 0;
-  padding: 0;
   height: 100vh;
+  background-color: #000;
 }
 
-/* Désactiver le watermark "Deus Vult" sur cette page */
-body.map-page::before {
-  display: none;
+/* La barre et le pied de page flottent au-dessus du globe, sur un voile du fond. */
+body.map-page .entete {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  max-width: none;
+  background-color: rgba(22, 21, 19, 0.88);
+  border-bottom: 1px solid var(--filet);
 }
+
+body.map-page .pied {
+  position: fixed;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  z-index: 20;
+  background-color: rgba(22, 21, 19, 0.88);
+}
+body.map-page .pied-contenu { max-width: none; padding-top: 12px; padding-bottom: 12px; }
 
 /* --- Conteneur du globe : remplit tout l'écran --- */
 #globe-container {
@@ -29,24 +44,21 @@ body.map-page::before {
 }
 
 /* --- Panneau de statistiques (légende) --- */
-/* Positionné en bas à gauche, semi-transparent avec un effet de flou (glassmorphism) */
+/* En bas à gauche, au-dessus du pied de page (44 px) */
 #stats-panel {
   position: fixed;
-  bottom: 20px;
+  bottom: 64px;
   left: 20px;
   width: 280px;
-  max-height: calc(100vh - 40px);
+  max-height: calc(100vh - 172px);
   overflow-y: auto;
-  background: rgba(10, 10, 30, 0.85);
-  backdrop-filter: blur(12px);
-  border: 1px solid rgba(0, 255, 255, 0.2);
-  border-radius: 12px;
+  background-color: rgba(28, 26, 24, 0.92);
+  border: 1px solid var(--filet);
+  border-radius: 14px;
   padding: 20px;
-  color: #fff;
-  font-family: 'Lora', serif;
-  z-index: 100;
-  /* Ombre subtile pour décoller le panneau du globe */
-  box-shadow: 0 4px 30px rgba(0, 0, 0, 0.5), 0 0 15px rgba(0, 255, 255, 0.1);
+  color: var(--texte);
+  font-family: var(--ui);
+  z-index: 10;
 }
 
 /* --- En-tête du panneau (titre + bouton replier) --- */
@@ -63,134 +75,139 @@ body.map-page::before {
 
 #panel-toggle {
   background: none;
-  border: 1px solid rgba(255, 255, 255, 0.15);
-  border-radius: 6px;
+  border: 1px solid var(--filet);
+  border-radius: 8px;
   width: 28px;
   height: 28px;
   display: flex;
   align-items: center;
   justify-content: center;
+  color: var(--texte-2);
   cursor: pointer;
-  transition: all 0.2s ease;
+  transition: background-color var(--duree) var(--courbe), color var(--duree) var(--courbe);
 }
 
 #panel-toggle:hover {
-  background: rgba(0, 255, 255, 0.15);
-  border-color: rgba(0, 255, 255, 0.4);
+  background-color: var(--releve);
+  color: var(--texte);
 }
 
-/* Rotation du chevron quand le panneau est replié */
+#panel-toggle svg {
+  transition: transform var(--duree) var(--courbe);
+}
+
 #stats-panel.collapsed #panel-toggle svg {
   transform: rotate(180deg);
 }
 
 /* --- Contenu repliable --- */
 .panel-content {
-  transition: max-height 0.3s ease, opacity 0.3s ease, margin-top 0.3s ease;
+  transition: max-height 300ms var(--courbe), opacity 300ms var(--courbe), margin-top 300ms var(--courbe);
   max-height: 600px;
   opacity: 1;
   overflow: hidden;
   margin-top: 12px;
 }
 
-/* Quand le panneau est replié, le contenu disparaît */
 #stats-panel.collapsed .panel-content {
   max-height: 0;
   opacity: 0;
   margin-top: 0;
 }
 
-/* Le panneau replié ne garde que la barre de titre */
 #stats-panel.collapsed {
   padding: 12px 20px;
 }
 
 #stats-panel h2 {
-  font-family: 'Cinzel', serif;
-  font-size: 1.3em;
+  font-family: var(--titre);
+  font-weight: 400;
+  font-size: 24px;
+  line-height: 28px;
   margin: 0 0 12px 0;
-  color: #0ff;
-  text-shadow: 0 0 10px rgba(0, 255, 255, 0.5);
-  letter-spacing: 1px;
+  color: var(--texte);
 }
 
-/* Quand replié, pas de marge sous le h2 */
 #stats-panel.collapsed h2 {
   margin-bottom: 0;
 }
 
 #stats-panel h3 {
-  font-family: 'Cinzel', serif;
-  font-size: 0.9em;
+  font-family: var(--ui);
+  font-size: 14px;
+  font-weight: 500;
+  line-height: 20px;
   margin: 16px 0 8px 0;
-  color: rgba(255, 255, 255, 0.7);
-  text-transform: uppercase;
-  letter-spacing: 1px;
+  color: var(--texte-2);
 }
 
 /* --- Sélecteur de période (les boutons 5m, 1h, 24h...) --- */
 .time-selector {
   display: flex;
   gap: 4px;
-  margin-bottom: 14px;
+  margin-bottom: 16px;
+  padding: 4px;
+  border: 1px solid var(--filet);
+  border-radius: 10px;
+  background-color: var(--fond-profond);
 }
 
 .time-selector button {
   flex: 1;
-  padding: 6px 0;
-  background: rgba(255, 255, 255, 0.08);
-  border: 1px solid rgba(255, 255, 255, 0.15);
+  height: 28px;
+  padding: 0;
+  background: none;
+  border: 0;
   border-radius: 6px;
-  color: rgba(255, 255, 255, 0.6);
-  font-family: 'Lora', serif;
-  font-size: 0.8em;
+  color: var(--texte-2);
+  font-family: var(--mono);
+  font-size: 12px;
   cursor: pointer;
-  transition: all 0.2s ease;
+  transition: background-color var(--duree) var(--courbe), color var(--duree) var(--courbe);
 }
 
 .time-selector button:hover {
-  background: rgba(0, 255, 255, 0.15);
-  color: #fff;
+  color: var(--texte);
 }
 
-/* Le bouton actif a une bordure cyan + texte lumineux */
 .time-selector button.active {
-  background: rgba(0, 255, 255, 0.2);
-  border-color: rgba(0, 255, 255, 0.6);
-  color: #0ff;
-  text-shadow: 0 0 6px rgba(0, 255, 255, 0.4);
+  background-color: var(--releve);
+  color: var(--texte);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08);
 }
 
 /* --- Grille des compteurs (IPs uniques / Requêtes) --- */
 .stats-grid {
   display: grid;
   grid-template-columns: 1fr 1fr;
-  gap: 10px;
+  gap: 8px;
   margin-bottom: 4px;
 }
 
 .stat-item {
   text-align: center;
-  padding: 10px 0;
-  background: rgba(255, 255, 255, 0.05);
-  border-radius: 8px;
-  border: 1px solid rgba(255, 255, 255, 0.08);
+  padding: 12px 0;
+  background-color: var(--fond-profond);
+  border-radius: 10px;
+  border: 1px solid var(--filet);
 }
 
 .stat-value {
   display: block;
-  font-family: 'Cinzel', serif;
-  font-size: 1.5em;
-  font-weight: 700;
-  color: #0ff;
-  text-shadow: 0 0 8px rgba(0, 255, 255, 0.4);
+  font-family: var(--titre);
+  font-size: 28px;
+  line-height: 32px;
+  color: var(--accent);
+  font-variant-numeric: tabular-nums;
 }
 
 .stat-label {
   display: block;
-  font-size: 0.75em;
-  color: rgba(255, 255, 255, 0.5);
-  margin-top: 2px;
+  font-family: var(--mono);
+  font-size: 12px;
+  line-height: 16px;
+  color: var(--texte-3);
+  margin-top: 4px;
 }
 
 /* --- Listes (top pays + feed) --- */
@@ -203,24 +220,27 @@ body.map-page::before {
 #stats-panel li {
   display: flex;
   justify-content: space-between;
-  padding: 5px 8px;
-  border-radius: 4px;
-  font-size: 0.85em;
-  transition: background 0.2s ease;
+  gap: 8px;
+  padding: 4px 8px;
+  border-radius: 6px;
+  font-size: 14px;
+  line-height: 20px;
+  transition: background-color var(--duree) var(--courbe);
 }
 
 #stats-panel li:hover {
-  background: rgba(255, 255, 255, 0.05);
+  background-color: var(--ligne-survol);
 }
 
 .country-name, .feed-location {
-  color: rgba(255, 255, 255, 0.85);
+  color: var(--texte);
 }
 
 .country-hits, .feed-count {
-  color: #0ff;
-  font-weight: 600;
-  min-width: 30px;
+  font-family: var(--mono);
+  font-size: 12px;
+  color: var(--texte-2);
+  min-width: 32px;
   text-align: right;
 }
 
@@ -230,7 +250,6 @@ body.map-page::before {
   overflow-y: auto;
 }
 
-/* Scrollbar fine et discrète (navigateurs WebKit/Blink) */
 .recent-feed::-webkit-scrollbar {
   width: 4px;
 }
@@ -240,7 +259,7 @@ body.map-page::before {
 }
 
 .recent-feed::-webkit-scrollbar-thumb {
-  background: rgba(0, 255, 255, 0.3);
+  background: var(--releve-survol);
   border-radius: 2px;
 }
 
@@ -278,48 +297,42 @@ body.map-page.view-2d #globe-container {
   display: none;
 }
 
-/* --- Toggle 2D / 3D --- */
+
+/* --- Toggle 2D / 3D (sous la barre de navigation, 84 px) --- */
 #view-toggle {
   position: fixed;
-  top: 20px;
-  right: 70px;
+  top: 104px;
+  right: 72px;
   display: flex;
-  gap: 0;
-  z-index: 100;
+  gap: 4px;
+  padding: 4px;
+  border: 1px solid var(--filet);
+  border-radius: 12px;
+  background-color: rgba(18, 17, 15, 0.92);
+  z-index: 10;
 }
 
 #view-toggle button {
-  padding: 8px 14px;
-  background: rgba(10, 10, 30, 0.7);
-  backdrop-filter: blur(8px);
-  border: 1px solid rgba(255, 255, 255, 0.2);
-  color: rgba(255, 255, 255, 0.6);
-  font-family: 'Cinzel', serif;
-  font-size: 0.8em;
-  font-weight: 600;
+  height: 32px;
+  padding: 0 12px;
+  background: none;
+  border: 0;
+  border-radius: 8px;
+  color: var(--texte-2);
+  font-family: var(--mono);
+  font-size: 12px;
   cursor: pointer;
-  transition: all 0.2s ease;
-}
-
-#view-toggle button:first-child {
-  border-radius: 8px 0 0 8px;
-  border-right: none;
-}
-
-#view-toggle button:last-child {
-  border-radius: 0 8px 8px 0;
+  transition: background-color var(--duree) var(--courbe), color var(--duree) var(--courbe);
 }
 
 #view-toggle button.active {
-  background: rgba(0, 255, 255, 0.2);
-  border-color: rgba(0, 255, 255, 0.6);
-  color: #0ff;
-  text-shadow: 0 0 6px rgba(0, 255, 255, 0.4);
+  background-color: var(--releve);
+  color: var(--texte);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08);
 }
 
 #view-toggle button:hover:not(.active) {
-  background: rgba(0, 255, 255, 0.1);
-  color: #fff;
+  color: var(--texte);
 }
 
 /* --- Marqueurs Leaflet personnalisés (points cyan pulsants) --- */
@@ -389,46 +402,56 @@ body.map-page.view-2d #globe-container {
   color: #0ff !important;
 }
 
+
 /* --- Bouton plein écran --- */
 #fullscreen-btn {
   position: fixed;
-  top: 20px;
+  top: 104px;
   right: 20px;
-  width: 40px;
-  height: 40px;
-  background: rgba(10, 10, 30, 0.7);
-  backdrop-filter: blur(8px);
-  border: 1px solid rgba(255, 255, 255, 0.2);
-  border-radius: 8px;
+  width: 42px;
+  height: 42px;
+  background-color: rgba(38, 36, 33, 0.92);
+  border: 1px solid var(--filet);
+  border-radius: 10px;
+  color: var(--texte);
   cursor: pointer;
   display: flex;
   align-items: center;
   justify-content: center;
-  z-index: 100;
-  transition: all 0.2s ease;
+  z-index: 10;
+  transition: background-color var(--duree) var(--courbe);
 }
 
 #fullscreen-btn:hover {
-  background: rgba(0, 255, 255, 0.2);
-  border-color: rgba(0, 255, 255, 0.5);
+  background-color: var(--releve-survol);
 }
 
 /* --- Responsive : sur mobile, le panneau prend toute la largeur en bas --- */
-@media (max-width: 600px) {
+@media (max-width: 720px) {
+  #view-toggle {
+    top: 88px;
+    right: 64px;
+  }
+
+  #fullscreen-btn {
+    top: 88px;
+    right: 16px;
+  }
+
   #stats-panel {
-    left: 10px;
-    right: 10px;
-    bottom: 10px;
+    left: 8px;
+    right: 8px;
+    bottom: 80px;
     width: auto;
     max-height: 40vh;
-    padding: 14px;
+    padding: 16px;
   }
 
   #stats-panel h2 {
-    font-size: 1.1em;
+    font-size: 20px;
   }
 
   .stat-value {
-    font-size: 1.2em;
+    font-size: 24px;
   }
 }

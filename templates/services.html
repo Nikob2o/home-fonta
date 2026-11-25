@@ -1,71 +1,41 @@
-<!DOCTYPE html>
-<html lang="fr">
-<head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Services - Home-Fonta.fr</title>
-  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
-  <link rel="icon" href="{{ url_for('static', filename='images/ours.jpg') }}" type="image/png">
-</head>
-<body class="services">
-  <!-- Emplacement du menu -->
-  <div id="menu-placeholder"></div>
-  
-  <main class="content">
-    <h1>Mes Services</h1>
-    <div class="link-list">
-      <a href="http://ha.home-fonta.fr" target="_blank">HA (Home Assistant)</a>
-      <a href="http://fonas.home-fonta.fr" target="_blank">Fonas</a>
-      <a href="http://grafana.home-fonta.fr" target="_blank">Grafana</a>
-      <a href="http://plex.home-fonta.fr" target="_blank">Plex</a>
-      <a href="http://overseerr.home-fonta.fr" target="_blank">Overseerr</a>
-      <a href="https://premier-rang.home-fonta.fr" target="_blank" title="Alertes cinéma et trails, accès sur invitation">PremierRang (alertes)</a>
-      <a href="https://ntfy.home-fonta.fr" target="_blank" title="Serveur de notifications : à utiliser depuis l'appli ntfy">ntfy (notifications)</a>
-    </div>
-  </main>
-  
-  <footer>
-    Hébergé en France — © 2025 Home-Fonta.fr
-  </footer>
-  
-  <!-- Chargement du menu -->
-  <script>
-    document.addEventListener("DOMContentLoaded", () => {
-      fetch("/menu")
-        .then(res => {
-          if (!res.ok) throw new Error("Erreur HTTP " + res.status);
-          return res.text();
-        })
-        .then(html => {
-          const placeholder = document.getElementById("menu-placeholder");
-          if (placeholder) placeholder.innerHTML = html;
-          
-          const toggleButton = document.createElement("button");
-          toggleButton.classList.add("menu-toggle");
-          toggleButton.textContent = "☰";
-          document.body.appendChild(toggleButton);
-          
-          const overlay = document.createElement("div");
-          overlay.classList.add("overlay");
-          document.body.appendChild(overlay);
-          
-          setTimeout(() => {
-            const sidebar = document.querySelector(".sidebar");
-            if (!sidebar) return;
-            
-            const toggleMenu = () => {
-              sidebar.classList.toggle("show");
-              overlay.classList.toggle("show");
-            };
-            
-            toggleButton.addEventListener("click", toggleMenu);
-            overlay.addEventListener("click", toggleMenu);
-          }, 100);
-        })
-        .catch(err => console.error("Erreur menu:", err));
-    });
-  </script>
-  
-  <script src="{{ url_for('static', filename='script.js') }}"></script>
-</body>
-</html>
+{% extends 'base.html' %}
+{% block titre %}{{ 'Services privés' if onglet == 'prives' else 'Services publics' }}{% endblock %}
+{% block classe_page %}page-services{% endblock %}
+{% block contenu %}
+<main class="section section-etroite">
+  <h1>Services</h1>
+  {% if onglet == 'prives' %}
+  <p class="chapo">L’administration de la maison et du cluster. Les services marqués LAN ne répondent que depuis le réseau local ou Tailscale.</p>
+  {% else %}
+  <p class="chapo">Ce qui tourne sur mon cluster k3s et mon NAS, ouvert à la famille et aux amis.</p>
+  {% endif %}
+
+  <nav class="onglets" aria-label="Type de services">
+    <a class="onglet" href="{{ url_for('services') }}"{% if onglet == 'publics' %} aria-current="page"{% endif %}>Publics</a>
+    <a class="onglet" href="{{ url_for('services_prives') }}"{% if onglet == 'prives' %} aria-current="page"{% endif %}>Privés</a>
+  </nav>
+
+  <div class="groupes">
+    {% for groupe in groupes %}
+    <section class="groupe">
+      <h2>{{ groupe.titre }}</h2>
+      <div class="carte-liste">
+        {% for s in groupe.services %}
+        <a class="ligne" href="{{ s.url }}" target="_blank" rel="noopener">
+          <span class="ligne-texte">
+            <span class="ligne-nom">{{ s.nom }}</span>
+            <span class="ligne-desc">{{ s.desc }}</span>
+          </span>
+          <span class="ligne-meta">
+            <span class="legende">{{ s.acces }}</span>
+            <span class="legende">{{ s.hote }}</span>
+            <svg class="fleche" aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M7 17 17 7"></path><path d="M7 7h10v10"></path></svg>
+          </span>
+        </a>
+        {% endfor %}
+      </div>
+    </section>
+    {% endfor %}
+  </div>
+</main>
+{% endblock %}
