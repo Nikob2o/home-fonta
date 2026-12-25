@@ -82,6 +82,8 @@ SERVICES_PRIVES = [
         ('ArgoCD', 'Déploiement GitOps du cluster', 'argo.home-fonta.fr', 'LAN'),
         ('Grafana', 'Métriques et tableaux de bord', 'grafana.home-fonta.fr', 'compte'),
         ('Laneyes', 'Inventaire des appareils du réseau', 'laneyes.home-fonta.fr', 'compte'),
+        # Servie par le portable (tailscale serve), pas par le cluster : le tailnet seul y mène.
+        ('Boîte k3s', 'Questions et actions en attente de la grappe k3s', 'archlinux.tailfe95c7.ts.net', 'Tailscale'),
     ]),
     _groupe('Médias', [
         ('Radarr', 'Films', 'radarr.home-fonta.fr', 'compte'),
