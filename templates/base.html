@@ -10,6 +10,7 @@
   <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
   {% block tete %}{% endblock %}
   <link rel="icon" href="{{ url_for('static', filename='images/ours.jpg') }}" type="image/jpeg">
+  <link rel="apple-touch-icon" href="{{ url_for('static', filename='images/apple-touch-icon.png') }}">
 </head>
 <body class="{% block classe_page %}{% endblock %}">
   {% include '_nav.html' %}
