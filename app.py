@@ -80,6 +80,8 @@ SERVICES_PRIVES = [
     ]),
     _groupe('Cluster', [
         ('ArgoCD', 'Déploiement GitOps du cluster', 'argo.home-fonta.fr', 'LAN'),
+        # Page sous le même hôte que le site, servie par le cluster (ingress monitoring/maison) : LAN et Tailscale seuls.
+        ('Maison', 'État du cluster et de la maison en un coup d’œil', 'home-fonta.fr/maison', 'LAN'),
         ('Grafana', 'Métriques et tableaux de bord', 'grafana.home-fonta.fr', 'compte'),
         ('Laneyes', 'Inventaire des appareils du réseau', 'laneyes.home-fonta.fr', 'compte'),
         # Servie par le portable (tailscale serve), pas par le cluster : le tailnet seul y mène.

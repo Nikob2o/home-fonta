@@ -103,7 +103,7 @@ def test_services_prives_listes(client):
     page = client.get('/services/prives').get_data(as_text=True)
     assert client.get('/services/prives').status_code == 200
     for hote in ('ha.home-fonta.fr', 'argo.home-fonta.fr', 'passbolt.home-fonta.fr', 'scan.home-fonta.fr',
-                 'archlinux.tailfe95c7.ts.net'):
+                 'archlinux.tailfe95c7.ts.net', 'home-fonta.fr/maison'):
         assert f'https://{hote}' in page
 
 
