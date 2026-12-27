@@ -1,40 +1,36 @@
 {% extends 'base.html' %}
 {% block titre %}{{ 'Services privés' if onglet == 'prives' else 'Services publics' }}{% endblock %}
-{% block classe_page %}page-services{% endblock %}
+{% block classe_page %}page-services{% if onglet == 'publics' %} tient{% endif %}{% endblock %}
+{% block tete %}<link rel="stylesheet" href="{{ url_for('static', filename='pages.css') }}">{% endblock %}
 {% block contenu %}
-<main class="section section-etroite">
-  <h1>Services</h1>
-  {% if onglet == 'prives' %}
-  <p class="chapo">L’administration de la maison et du cluster. Les services marqués LAN ne répondent que depuis le réseau local ou Tailscale.</p>
-  {% else %}
-  <p class="chapo">Ce qui tourne sur mon cluster k3s et mon NAS, ouvert à la famille et aux amis.</p>
-  {% endif %}
-
-  <nav class="onglets" aria-label="Type de services">
-    <a class="onglet" href="{{ url_for('services') }}"{% if onglet == 'publics' %} aria-current="page"{% endif %}>Publics</a>
-    <a class="onglet" href="{{ url_for('services_prives') }}"{% if onglet == 'prives' %} aria-current="page"{% endif %}>Privés</a>
-  </nav>
-
-  <div class="groupes">
-    {% for groupe in groupes %}
-    <section class="groupe">
-      <h2>{{ groupe.titre }}</h2>
-      <div class="carte-liste">
-        {% for s in groupe.services %}
-        <a class="ligne" href="{{ s.url }}" target="_blank" rel="noopener">
-          <span class="ligne-texte">
-            <span class="ligne-nom">{{ s.nom }}</span>
-            <span class="ligne-desc">{{ s.desc }}</span>
-          </span>
-          <span class="ligne-meta">
-            <span class="legende">{{ s.acces }}</span>
-            <span class="legende">{{ s.hote }}</span>
-            <svg class="fleche" aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M7 17 17 7"></path><path d="M7 7h10v10"></path></svg>
-          </span>
-        </a>
-        {% endfor %}
-      </div>
-    </section>
+<main class="mosaique">
+  <div class="bandeau" style="view-transition-name: porte-services">
+    <div>
+      <h1 class="lettres" aria-label="Services">{% for l in "Services" %}<span aria-hidden="true" style="--i:{{ loop.index0 }}">{{ l }}</span>{% endfor %}</h1>
+      {% if onglet == 'prives' %}
+      <p>L’administration de la maison. Les services marqués LAN ne répondent que depuis le réseau local ou Tailscale.</p>
+      {% else %}
+      <p>Ce qui tourne à la maison, ouvert à la famille et aux amis.</p>
+      {% endif %}
+    </div>
+    <nav class="onglets" aria-label="Type de services">
+      <a class="onglet" href="{{ url_for('services') }}"{% if onglet == 'publics' %} aria-current="page"{% endif %}>Publics</a>
+      <a class="onglet" href="{{ url_for('services_prives') }}"{% if onglet == 'prives' %} aria-current="page"{% endif %}>Privés</a>
+    </nav>
+  </div>
+  <div class="cases">
+    {% for groupe in groupes %}{% set teinte = loop.index %}
+    {% for s in groupe.services %}
+    <a class="ligne" href="{{ s.url }}" data-teinte="{{ teinte }}" target="_blank" rel="noopener">
+      <span class="groupe-nom">{{ groupe.titre }}</span>
+      {% if s.logo %}<img class="logo" src="{{ url_for('static', filename='images/logos/' ~ s.logo) }}" alt="" width="96" height="96">
+      {% else %}<span class="initiale" aria-hidden="true">{{ s.nom[0] }}</span>{% endif %}
+      <span class="ligne-nom">{{ s.nom }}</span>
+      <span class="ligne-desc">{{ s.desc }}</span>
+      <span class="ligne-meta"><span>{{ s.acces }}</span><span>{{ s.hote }}</span>
+        <svg class="fleche" aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M7 17 17 7"></path><path d="M7 7h10v10"></path></svg></span>
+    </a>
+    {% endfor %}
     {% endfor %}
   </div>
 </main>

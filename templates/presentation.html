@@ -1,21 +1,37 @@
 {% extends 'base.html' %}
 {% block titre %}Présentation{% endblock %}
 {% block classe_page %}page-presentation{% endblock %}
+{% block tete %}<link rel="stylesheet" href="{{ url_for('static', filename='pages.css') }}">{% endblock %}
+{% set chapitres = [
+  ('Des photos', 'Le ciel, la montagne, les petites choses vues de près.', 'Voir la galerie', url_for('galerie')),
+  ('Des services à la maison', 'Films, mangas, arbre de la famille : tout tourne chez moi, sur de petits ordinateurs.', 'Voir les services', url_for('services')),
+  ('Un blog', 'J’explique étape par étape comment je l’ai construit.', 'Lire le blog', 'https://blog.home-fonta.fr'),
+] %}
 {% block contenu %}
-<main class="section presentation">
-  <div class="presentation-texte">
-    <h1>La technologie, la photo et l’automatisation</h1>
-    <p>Ce site rassemble mes projets, mes idées et quelques clichés que j’ai réalisés.</p>
-    <p>Mon premier projet consiste à me construire une infrastructure basée sur Kubernetes k3s. Sur le blog, j’explique étape par étape ce que j’ai fait pour arriver à mon objectif.</p>
-    <div class="boutons">
-      <a class="btn btn-primaire" href="https://blog.home-fonta.fr" target="_blank" rel="noopener">Lire Learning infra k3s
-        <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M7 17 17 7"></path><path d="M7 7h10v10"></path></svg>
-      </a>
+<main class="recit">
+  <section class="affiche">
+    <div class="affiche-texte" style="view-transition-name: porte-presentation">
+      <h1 class="mots" aria-label="La technologie, la photo et l’automatisation">
+        {% for mot in ['La', 'technologie,', 'la', 'photo', 'et', 'l’automatisation'] %}<span aria-hidden="true" style="--i:{{ loop.index0 }}">{{ mot }}</span> {% endfor %}
+      </h1>
+      <p>Ce site rassemble mes projets, mes idées et quelques photos.</p>
     </div>
-  </div>
-  <figure class="presentation-photo">
-    <img src="{{ url_for('static', filename='images/m31_first_z6.jpg') }}" alt="M31, la galaxie d’Andromède">
-    <figcaption class="legende">M31 · galaxie d’Andromède</figcaption>
-  </figure>
+    <figure class="ciel">
+      <div><img src="{{ url_for('static', filename='images/apercus/m31_first_z6.webp') }}" alt="M31, la galaxie d’Andromède"></div>
+      <figcaption>M31 · galaxie d’Andromède</figcaption>
+    </figure>
+  </section>
+  <ol class="chapitres">
+    {% for titre, texte, action, url in chapitres %}
+    <li class="chapitre">
+      <a href="{{ url }}">
+        <span class="numero" aria-hidden="true">{{ loop.index }}</span>
+        <h2>{{ titre }}</h2>
+        <p>{{ texte }}</p>
+        <span class="action">{{ action }} <span aria-hidden="true">→</span></span>
+      </a>
+    </li>
+    {% endfor %}
+  </ol>
 </main>
 {% endblock %}

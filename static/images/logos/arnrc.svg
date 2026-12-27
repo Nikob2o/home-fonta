@@ -1,0 +1,30 @@
+<!-- Hélice d'ARN : deux brins qui se croisent, reliés par leurs bases.
+
+     Le nom du projet portait déjà l'image : l'ARN messager transporte une
+     information puis se dégrade, ce que dit la devise « la parole libre ne
+     s'archive pas ». Elle remplace le croisillon IRC des versions
+     précédentes.
+
+     Un fichier isolé ne peut pas lire une variable CSS : le trait fige donc
+     #6c8cff, la valeur du jeton color-accent défini dans index.html. Les
+     deux doivent bouger ensemble, ainsi que la copie en ligne dans l'en-tête
+     et les icônes PNG de l'appli installée, que tools/make_icons.py redessine
+     d'après les mêmes tracés.
+
+     ⚠ AUCUN double tiret dans ce commentaire, et le nom du jeton s'écrit
+     donc sans son préfixe. XML interdit la suite de deux tirets à
+     l'intérieur d'un commentaire ; un SVG mal formé n'est pas dessiné du
+     tout, et le navigateur ne signale rien : l'onglet reste simplement
+     vide. C'est ce qui a rendu ce favicon invisible depuis sa création. -->
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64">
+  <rect width="64" height="64" rx="14" fill="#1b1d2c"/>
+  <g stroke="#6c8cff" stroke-width="4.6" stroke-linecap="round" fill="none">
+    <path d="M20 13 C46 25 46 39 20 51"/>
+    <path d="M44 13 C18 25 18 39 44 51"/>
+  </g>
+  <g stroke="#6c8cff" stroke-width="3.2" stroke-linecap="round" fill="none" opacity=".75">
+    <path d="M25 21 L39 21"/>
+    <path d="M27 32 L37 32"/>
+    <path d="M25 43 L39 43"/>
+  </g>
+</svg>

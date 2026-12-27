@@ -36,19 +36,22 @@ PHOTOS = [
     ('venise_night2.jpg', 'Venise · nuit'),
 ]
 
-# Accueil : les 4 tirages mis en avant sous la flamme.
-TIRAGES = [
-    ('pointe-du-raz-coie-lactée.jpg', 'Pointe du Raz · Voie lactée'),
-    ('Mt-St-Michel-nuit.jpg', 'Mont Saint-Michel · nuit'),
-    ('Gavarnie3.jpg', 'Gavarnie'),
-    ('venise_night2.jpg', 'Venise · nuit'),
-]
+
+# Logo de chaque service (static/images/logos), par nom. Sans entrée ici, la case garde l'initiale.
+LOGOS = {
+    'Atnoflix': 'atnoflix.svg', 'Demandes': 'demandes.webp', 'Manga': 'manga.webp', 'Blog': 'ours.webp',
+    'Famille': 'famille.webp', 'PremierRang': 'premier-rang.svg', 'ARNrc': 'arnrc.svg', 'ntfy': 'ntfy.webp',
+    'Home Assistant': 'home-assistant.webp', 'Fonas': 'fonas.svg', 'Pi-hole': 'pihole.webp', 'ArgoCD': 'argocd.svg',
+    'Maison': 'ours.webp', 'Grafana': 'grafana.webp', 'Laneyes': 'laneyes.svg', 'Boîte k3s': 'boite.webp',
+    'Radarr': 'radarr.webp', 'Sonarr': 'sonarr.webp', 'Sonarr anime': 'sonarr.webp', 'Suwayomi': 'suwayomi.svg',
+    'Passbolt': 'passbolt.svg',
+}
 
 
 def _groupe(titre, services):
     """Un groupe de services ; l'URL se déduit de l'hôte, toujours en https."""
     return {'titre': titre, 'services': [
-        {'nom': nom, 'desc': desc, 'hote': hote, 'acces': acces, 'url': f'https://{hote}'}
+        {'nom': nom, 'desc': desc, 'hote': hote, 'acces': acces, 'url': f'https://{hote}', 'logo': LOGOS.get(nom)}
         for nom, desc, hote, acces in services
     ]}
 
@@ -59,7 +62,7 @@ SERVICES_PUBLICS = [
         ('Atnoflix', 'Films et séries en streaming', 'atnoflix.home-fonta.fr', 'compte'),
         ('Demandes', 'Demander un film ou une série', 'overseerr.home-fonta.fr', 'compte'),
         ('Manga', 'Bibliothèque de mangas', 'manga.home-fonta.fr', 'compte'),
-        ('Blog', 'Learning infra k3s, le récit de mon infrastructure', 'blog.home-fonta.fr', 'ouvert'),
+        ('Blog', 'Les coulisses de la maison', 'blog.home-fonta.fr', 'ouvert'),
     ]),
     _groupe('Famille et amis', [
         ('Famille', 'Arbre et histoire de la famille', 'famille.home-fonta.fr', 'protégé'),
@@ -156,7 +159,7 @@ SERVER_LON = 1.44
 
 @app.route('/')
 def index():
-    return render_template('index.html', tirages=TIRAGES)
+    return render_template('index.html')
 
 
 @app.route('/presentation')
@@ -166,7 +169,7 @@ def presentation():
 
 @app.route('/galerie')
 def galerie():
-    return render_template('galerie.html', photos=PHOTOS)
+    return render_template('galerie.html', photos=[(f, f.rsplit('.', 1)[0], legende) for f, legende in PHOTOS])
 
 
 @app.route('/services')

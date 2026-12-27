@@ -1,21 +1,31 @@
 {% extends 'base.html' %}
 {% block titre %}Galerie{% endblock %}
-{% block classe_page %}page-galerie{% endblock %}
+{% block classe_page %}page-galerie plein-ecran{% endblock %}
+{% block tete %}<link rel="stylesheet" href="{{ url_for('static', filename='pages.css') }}">{% endblock %}
 {% block contenu %}
-<main class="section">
-  <div class="section-titre">
-    <h1>Galerie</h1>
-    <p class="legende">{{ photos|length }} photos</p>
+<main class="scene">
+  <div class="bandeau" style="view-transition-name: porte-galerie">
+    <h1 class="lettres" aria-label="Galerie">{% for l in "Galerie" %}<span aria-hidden="true" style="--i:{{ loop.index0 }}">{{ l }}</span>{% endfor %}</h1>
+    <p class="compteur"><b id="rang">1</b> / {{ photos|length }}</p>
   </div>
-  <div class="galerie-colonnes">
-    {% for fichier, legende in photos %}
-    <figure class="tirage">
-      <button class="tirage-ouvrir" type="button" data-index="{{ loop.index0 }}" aria-label="Agrandir : {{ legende }}">
-        <img loading="lazy" src="{{ url_for('static', filename='images/' ~ fichier) }}" alt="{{ legende }}">
+  <div class="piste" tabindex="0" aria-label="Photos, à faire glisser">
+    {% for fichier, nom, legende in photos %}
+    <figure class="vue-photo" id="photo-{{ loop.index }}">
+      <button class="tirage-ouvrir" type="button" data-grande="{{ url_for('static', filename='images/' ~ fichier) }}" aria-label="Agrandir : {{ legende }}">
+        <img {% if loop.index > 2 %}loading="lazy" {% endif %}src="{{ url_for('static', filename='images/apercus/' ~ nom ~ '.webp') }}" alt="{{ legende }}">
       </button>
-      <figcaption class="legende">{{ legende }}</figcaption>
+      <figcaption>{{ legende }}</figcaption>
     </figure>
     {% endfor %}
+  </div>
+  <div class="bande-cadre">
+    <button class="pas" type="button" data-pas="-1" aria-label="Photo précédente">‹</button>
+    <nav class="bande" aria-label="Toutes les photos">
+      {% for fichier, nom, legende in photos %}
+      <a href="#photo-{{ loop.index }}" style="--i:{{ [loop.index0, 10]|min }}" aria-label="{{ legende }}"><img loading="lazy" width="72" height="72" src="{{ url_for('static', filename='images/vignettes/' ~ nom ~ '.webp') }}" alt=""></a>
+      {% endfor %}
+    </nav>
+    <button class="pas" type="button" data-pas="1" aria-label="Photo suivante">›</button>
   </div>
 
   <div id="lightbox" class="lightbox" role="dialog" aria-modal="true" aria-label="Photo agrandie" hidden>
@@ -26,7 +36,7 @@
       <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M15 6l-6 6 6 6"></path></svg>
     </button>
     <figure class="lightbox-tirage">
-      <img id="lightbox-img" src="" alt="">
+      <div class="lightbox-image"><img id="lightbox-img" src="" alt=""></div>
       <figcaption id="lightbox-legende" class="legende"></figcaption>
     </figure>
     <button class="lightbox-suiv" type="button" aria-label="Photo suivante">
@@ -35,3 +45,4 @@
   </div>
 </main>
 {% endblock %}
+{% block scripts %}<script src="{{ url_for('static', filename='scene.js') }}"></script>{% endblock %}

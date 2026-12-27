@@ -1,0 +1,62 @@
+/* Accueil : une entrée sur un seul écran. Typographie, lumière et profondeur, sans photo. */
+.page-accueil { --titre: var(--ui); min-height: 100vh; min-height: 100svh; overflow-x: clip; }
+.page-accueil .nav, .page-accueil .nav-bouton { display: none !important; }   /* les portes remplacent le menu */
+.page-accueil .entete { max-width: 1600px; padding-block: 16px; position: relative; z-index: 2; }
+.page-accueil .marque span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+.page-accueil .pied { position: relative; z-index: 2; }
+.page-accueil .pied-contenu { max-width: 1600px; padding-block: 14px; }
+
+.entree { position: relative; z-index: 1; flex: 1; display: flex; flex-direction: column; gap: 16px; width: 100%; max-width: 1600px; margin: 0 auto; padding: 0 var(--gouttiere) 16px; }
+.intro { flex: 1; display: flex; flex-direction: column; justify-content: center; align-items: center; text-align: center; perspective: 900px; }
+h1 { display: flex; font-size: clamp(52px, 14.5vw, 232px); font-weight: 600; letter-spacing: -.055em; line-height: .95; white-space: nowrap; }
+h1 span { display: inline-block; background: linear-gradient(180deg, #fffdf8 25%, #8f877a) text; -webkit-background-clip: text; color: transparent; padding-bottom: .06em; }
+.intro p { margin: 12px 0 0; font-size: clamp(16px, 1.5vw, 22px); color: var(--texte-2); }
+
+.portes { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 12px; perspective: 1200px; }
+.portes a { --x: 50%; --y: 0%; position: relative; display: flex; flex-direction: column; justify-content: space-between; align-items: flex-start; gap: 24px; padding: 24px; border-radius: 24px;
+  border: 1px solid rgba(239, 233, 222, .12); background: linear-gradient(160deg, rgba(239, 233, 222, .07), rgba(239, 233, 222, .02));
+  transform: rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg)) translateZ(0); transition: transform .35s var(--courbe), border-color .35s; }
+/* la lumière sur la tuile suit le pointeur ou le doigt */
+.portes a::before { content: ""; position: absolute; inset: 0; border-radius: inherit; background: radial-gradient(240px circle at var(--x) var(--y), rgba(255, 196, 130, .2), transparent 70%); opacity: 0; transition: opacity .35s; pointer-events: none; }
+.portes a:hover, .portes a:focus-visible, .portes a.touche { border-color: rgba(227, 154, 76, .7); }
+.portes a:hover::before, .portes a.touche::before { opacity: 1; }
+.portes a.touche { transform: scale(.97); }
+.porte-texte { display: flex; flex-direction: column; gap: 4px; }
+.portes b { font-size: clamp(19px, 1.7vw, 28px); font-weight: 500; letter-spacing: -.02em; line-height: 1.15; }
+.portes small { font-size: 14px; color: var(--texte-2); line-height: 1.35; }
+.portes svg { align-self: flex-end; color: var(--accent); transition: transform .35s var(--courbe); }
+.portes a:hover svg { transform: translateX(6px); }
+
+@media (max-width: 900px) {
+  .page-accueil .entete { padding-block: 12px; }
+  .entree { gap: 10px; padding-bottom: 12px; }
+  .portes { grid-template-columns: 1fr 1fr; gap: 8px; }
+  .portes a { justify-content: center; gap: 8px; padding: 14px; border-radius: 18px; min-height: 84px; }
+  .portes a:first-child { grid-column: 1 / -1; flex-direction: row; align-items: center; justify-content: space-between; min-height: 64px; }
+  .portes a:first-child svg { align-self: center; }
+  .portes svg { display: none; }
+  .portes a:first-child svg { display: block; }
+  .portes small { font-size: 12.5px; }
+  h1 { font-size: 16.5vw; }
+  .page-accueil .pied-contenu { padding-block: 10px; font-size: 12px; gap: 2px 12px; }
+}
+@media (max-width: 900px) and (max-height: 700px) {
+  .portes a { min-height: 62px; padding: 9px 12px; gap: 2px; }
+  .portes a:first-child { min-height: 50px; }
+  .portes small { display: none; }
+}
+@media (min-width: 901px) and (max-height: 720px) {
+  h1 { font-size: min(14.5vw, 24vh); }
+  .portes a { padding: 16px 20px; gap: 12px; }
+}
+
+/* Arrivée : les lettres se posent en profondeur, les portes se redressent. */
+.anime h1 span { animation: lettre 1.1s cubic-bezier(.2, .9, .2, 1) both; animation-delay: calc(var(--i) * 55ms); }
+@keyframes lettre { from { opacity: 0; transform: translate3d(0, .35em, -400px) rotateX(-70deg); } }
+.anime .intro p { animation: monte .9s .55s var(--courbe) both; }
+.anime .portes a { overflow: hidden; animation: porte .9s var(--courbe) backwards, ondule 3.4s ease-in-out infinite alternate; animation-delay: calc(.45s + var(--i) * 80ms), calc(1.4s + var(--i) * .45s); }
+.anime .portes a::after { content: ""; position: absolute; inset: 0; pointer-events: none; background: linear-gradient(105deg, transparent 30%, rgba(255, 210, 160, .22) 50%, transparent 70%); transform: translateX(-110%); animation: passe 4.5s ease-in-out infinite; animation-delay: calc(1.6s + var(--i) * .35s); }
+@keyframes ondule { from { translate: 0 0; } to { translate: 0 -6px; } }
+@keyframes passe { 45%, 100% { transform: translateX(110%); } }
+@keyframes porte { from { opacity: 0; transform: translateY(48px) rotateX(-24deg); } }
+@keyframes monte { from { opacity: 0; transform: translateY(20px); } }

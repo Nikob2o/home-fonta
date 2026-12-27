@@ -2,6 +2,7 @@
 {% block titre %}Carte des connexions{% endblock %}
 {% block classe_page %}map-page{% endblock %}
 {% block tete %}
+  <link rel="stylesheet" href="{{ url_for('static', filename='pages.css') }}">
   <link rel="stylesheet" href="{{ url_for('static', filename='map.css') }}">
   <!-- Leaflet CSS pour la carte 2D -->
   <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
@@ -9,16 +10,22 @@
 {% block contenu %}
   <!-- Conteneur du globe 3D — Globe.gl va injecter un <canvas> WebGL dedans -->
   <div id="globe-container"></div>
+  <noscript><p class="sans-js">La carte a besoin de JavaScript.</p></noscript>
+
+  <div class="titre-carte" style="view-transition-name: porte-carte">
+    <h1 class="mots" aria-label="D’où l’on me rend visite">{% for mot in ['D’où', 'l’on', 'me', 'rend', 'visite'] %}<span aria-hidden="true" style="--i:{{ loop.index0 }}">{{ mot }}</span> {% endfor %}</h1>
+  </div>
 
   <!-- Conteneur de la carte 2D Leaflet (masqué par défaut) -->
-  <div id="map-container"></div>
+  <div id="map-container" data-pays="{{ url_for('static', filename='pays.geojson') }}"></div>
 
   <!-- Panneau de légende / statistiques (en bas à gauche) -->
-  <div id="stats-panel">
+  <div id="stats-panel" class="collapsed">
     <!-- Barre de titre avec bouton replier/déplier (chevron) -->
     <div class="panel-header">
       <h2>Connexions</h2>
-      <button id="panel-toggle" title="Replier" aria-label="Replier le panneau">
+      <p class="resume"><b id="resume-ips">-</b> adresses <b id="resume-hits">-</b> requêtes</p>
+      <button id="panel-toggle" title="Détails" aria-label="Afficher ou replier les détails" aria-expanded="false">
         <svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor" aria-hidden="true">
           <path d="M7.41 8.59L12 13.17l4.59-4.58L18 10l-6 6-6-6z"/>
         </svg>

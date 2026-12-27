@@ -1,33 +1,27 @@
 {% extends 'base.html' %}
 {% block titre %}Accueil{% endblock %}
 {% block classe_page %}page-accueil{% endblock %}
+{% block tete %}<link rel="stylesheet" href="{{ url_for('static', filename='entree.css') }}">
+{% endblock %}
+{% set entrees = [
+  ('Galerie', 'Mes photos', url_for('galerie')),
+  ('Services', 'Films, mangas, famille', url_for('services')),
+  ('Blog', 'Les coulisses de la maison', 'https://blog.home-fonta.fr'),
+  ('Présentation', 'Qui je suis', url_for('presentation')),
+  ('Carte', 'D’où l’on me rend visite', url_for('attack_map')),
+] %}
 {% block contenu %}
-<main>
-  <section class="hero">
-    <div class="hero-contenu">
-      <h1>Photos de nuit, homelab et services en ligne</h1>
-      <p>Je partage ici mes clichés, le récit de mon infrastructure Kubernetes k3s et l’accès à mes services.</p>
-      <div class="boutons">
-        <a class="btn btn-primaire" href="{{ url_for('galerie') }}">Voir la galerie</a>
-        <a class="btn btn-secondaire" href="{{ url_for('services') }}">Mes services</a>
-      </div>
-    </div>
-    <p class="hero-legende legende">Macro · briquet et allumette</p>
-  </section>
-
-  <section class="section tirages">
-    <div class="section-titre">
-      <h2>Quelques tirages</h2>
-      <a class="lien-accent" href="{{ url_for('galerie') }}">Toute la galerie</a>
-    </div>
-    <div class="tirages-grille">
-      {% for fichier, legende in tirages %}
-      <a class="tirage" href="{{ url_for('galerie') }}">
-        <img loading="lazy" src="{{ url_for('static', filename='images/' ~ fichier) }}" alt="{{ legende }}">
-        <span class="legende">{{ legende }}</span>
-      </a>
-      {% endfor %}
-    </div>
-  </section>
+<main class="entree">
+  <div class="intro">
+    <h1>{% for l in 'Home-Fonta' %}<span style="--i:{{ loop.index0 }}">{{ l }}</span>{% endfor %}</h1>
+    <p>Photos, blog et services de la maison.</p>
+  </div>
+  <nav class="portes" aria-label="Pages du site">
+    {% for nom, desc, url in entrees %}
+    <a href="{{ url }}" style="--i:{{ loop.index0 }}; view-transition-name: porte-{{ ['galerie','services','blog','presentation','carte'][loop.index0] }}"><span class="porte-texte"><b>{{ nom }}</b><small>{{ desc }}</small></span>
+      <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"></path><path d="m13 6 6 6-6 6"></path></svg></a>
+    {% endfor %}
+  </nav>
 </main>
 {% endblock %}
+{% block scripts %}<script src="{{ url_for('static', filename='entree.js') }}"></script>{% endblock %}

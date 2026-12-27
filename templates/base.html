@@ -6,13 +6,15 @@
   <title>{% block titre %}Home-Fonta{% endblock %} — Home-Fonta.fr</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400&family=IBM+Plex+Mono:wght@400&family=Instrument+Sans:wght@400;500&family=Instrument+Serif&display=swap">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400&family=Instrument+Sans:wght@400;500;600&display=swap">
   <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+  <script>if (!matchMedia('(prefers-reduced-motion: reduce)').matches) document.documentElement.classList.add('anime');</script>
   {% block tete %}{% endblock %}
   <link rel="icon" href="{{ url_for('static', filename='images/ours.jpg') }}" type="image/jpeg">
   <link rel="apple-touch-icon" href="{{ url_for('static', filename='images/apple-touch-icon.png') }}">
 </head>
 <body class="{% block classe_page %}{% endblock %}">
+  {% if request.endpoint != 'attack_map' %}<div class="lueur" aria-hidden="true"><i></i><i></i></div>{% endif %}
   {% include '_nav.html' %}
   {% block contenu %}{% endblock %}
   {% include '_pied.html' %}

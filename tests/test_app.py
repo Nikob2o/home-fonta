@@ -161,8 +161,10 @@ def test_galerie_et_accueil(client):
     assert page.count('class="tirage-ouvrir"') == len(PHOTOS) == 20
     assert 'id="lightbox"' in page
     accueil = client.get('/').get_data(as_text=True)
-    assert accueil.count('class="tirage"') == 4
-    assert 'Voir la galerie' in accueil and 'Mes services' in accueil
+    # L'accueil est une entrée vers les pages, sans photo (choix de Nicolas, 27/12).
+    assert 'images/apercus' not in accueil and '.jpg" alt="' not in accueil
+    for adresse in ('/galerie', '/services', '/presentation', '/map', 'https://blog.home-fonta.fr'):
+        assert f'href="{adresse}"' in accueil, adresse
 
 
 def test_statiques_versionnes(client):
@@ -174,6 +176,29 @@ def test_statiques_versionnes(client):
 
 
 def test_images_existent(client):
-    from app import PHOTOS, TIRAGES
-    for fichier, _ in PHOTOS + TIRAGES + [('ours.jpg', ''), ('Macro_briquet.jpg', '')]:
+    from app import PHOTOS
+    for fichier, _ in PHOTOS + [('ours.jpg', '')]:
         assert client.get(f'/static/images/{fichier}').status_code == 200, fichier
+    # Chaque photo de la galerie a son aperçu : une photo ajoutée sans aperçu s'afficherait cassée.
+    for fichier, _ in PHOTOS:
+        apercu = f'/static/images/apercus/{fichier.rsplit(".", 1)[0]}.webp'
+        assert client.get(apercu).status_code == 200, apercu
+
+
+def test_carte_2d_sans_fournisseur(client):
+    """Le fond 2D est servi par le site : plus de tuiles qui réclament une clé."""
+    import re
+    page = client.get('/map').get_data(as_text=True)
+    assert re.search(r'data-pays="/static/pays\.geojson\?v=', page)
+    assert 'cartocdn' not in client.get('/static/map.js').get_data(as_text=True)
+    assert len(client.get('/static/pays.geojson').get_json(force=True)['features']) > 150
+
+
+def test_chaque_service_a_son_logo(client):
+    """Un service ajouté sans logo, ou un fichier oublié, se voit ici."""
+    from app import LOGOS, SERVICES_PRIVES, SERVICES_PUBLICS
+    for groupe in SERVICES_PUBLICS + SERVICES_PRIVES:
+        for service in groupe['services']:
+            assert service['logo'], service['nom']
+    for fichier in LOGOS.values():
+        assert client.get(f'/static/images/logos/{fichier}').status_code == 200, fichier

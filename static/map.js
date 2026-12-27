@@ -77,12 +77,21 @@ document.addEventListener("DOMContentLoaded", () => {
     })
     (document.getElementById("globe-container"));
 
-  // Position initiale de la caméra : vue sur l'Europe (là où est le serveur)
-  globe.pointOfView({ lat: 30, lng: 10, altitude: 2.2 });
-
-  // Rotation automatique lente du globe (en degrés par seconde)
-  globe.controls().autoRotate = false;
-  globe.controls().autoRotateSpeed = 0.5;
+  // Le globe tourne seul et la caméra s'en approche à l'arrivée ; des ondes partent de la maison.
+  // Tout s'arrête si « Réduire les animations » est demandé.
+  const anime = document.documentElement.classList.contains("anime");
+  const loin = window.innerWidth < window.innerHeight ? 3.3 : 2.2;   // en hauteur, le globe entier
+  globe.controls().autoRotate = anime;
+  globe.controls().autoRotateSpeed = 0.9;
+  if (anime) {
+    globe.pointOfView({ lat: 5, lng: -70, altitude: loin + 2.5 });
+    globe.pointOfView({ lat: 30, lng: 10, altitude: loin }, 2600);
+    globe.ringsData([{ lat: 43.6, lng: 1.44 }])
+      .ringColor(() => t => `rgba(255, 170, 90, ${1 - t})`)
+      .ringMaxRadius(9).ringPropagationSpeed(3).ringRepeatPeriod(900);
+  } else {
+    globe.pointOfView({ lat: 30, lng: 10, altitude: loin });
+  }
 
   // ---- Recalcul des points au zoom ----
   // Quand l'utilisateur zoome/dézoome (molette souris, pinch, etc.),
@@ -149,6 +158,8 @@ document.addEventListener("DOMContentLoaded", () => {
       data.total_ips.toLocaleString("fr-FR");
     document.getElementById("total-hits").textContent =
       data.total_hits.toLocaleString("fr-FR");
+    document.getElementById("resume-ips").textContent = data.total_ips.toLocaleString("fr-FR");
+    document.getElementById("resume-hits").textContent = data.total_hits.toLocaleString("fr-FR");
 
     // Top pays : on vide la liste et on la reconstruit
     const topList = document.getElementById("top-countries");
@@ -207,7 +218,8 @@ document.addEventListener("DOMContentLoaded", () => {
   const panelHeader = document.querySelector(".panel-header");
 
   panelHeader.addEventListener("click", () => {
-    statsPanel.classList.toggle("collapsed");
+    const replie = statsPanel.classList.toggle("collapsed");
+    document.getElementById("panel-toggle").setAttribute("aria-expanded", String(!replie));
   });
 
   // ---- Bouton plein écran ----
@@ -226,26 +238,40 @@ document.addEventListener("DOMContentLoaded", () => {
 
   // ---- Carte 2D Leaflet ----
   // Leaflet crée une carte 2D classique dans le conteneur #map-container.
-  // On utilise les tuiles CartoDB Dark Matter (thème sombre assorti au site).
+  // Le fond est dessiné par le site, aux couleurs du globe.
   // Les marqueurs sont des cercles cyan, les lignes d'attaque sont des
   // polylines SVG avec une animation CSS de pointillés.
 
   const leafletMap = L.map("map-container", {
     center: [30, 10],
     zoom: 3,
+    minZoom: 2,
+    maxZoom: 6,
+    maxBounds: [[-85, -200], [85, 200]],
     zoomControl: false,
     attributionControl: false
   });
 
-  // Contrôle de zoom en bas à droite (par défaut Leaflet le met en haut à gauche,
-  // ce qui chevauche le bouton menu ☰)
-  L.control.zoom({ position: "bottomright" }).addTo(leafletMap);
+  // Contrôle de zoom en haut à droite, sous les boutons 3D/2D (en bas, le pied de page le cachait ;
+  // en haut à gauche, il chevaucherait le titre)
+  L.control.zoom({ position: "topright" }).addTo(leafletMap);
 
-  // Tuiles CartoDB Dark Matter — carte sombre sans labels intrusifs
-  L.tileLayer("https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png", {
-    maxZoom: 18,
-    subdomains: "abcd"
-  }).addTo(leafletMap);
+  // Fond de carte : les contours des pays (Natural Earth, domaine public), servis par le site.
+  // Ni fournisseur de tuiles ni clé. Le fichier n'est chargé qu'au premier passage en 2D.
+  let fondDemande = false;
+  function chargeFond() {
+    if (fondDemande) return;
+    fondDemande = true;
+    fetch(document.getElementById("map-container").dataset.pays)
+      .then(res => res.json())
+      .then(pays => {
+        L.geoJSON(pays, {
+          interactive: false,
+          style: { color: "rgba(120, 170, 235, 0.45)", weight: 1, fillColor: "#17263c", fillOpacity: 1 }
+        }).addTo(leafletMap).bringToBack();
+      })
+      .catch(err => { fondDemande = false; console.error("Erreur chargement du fond de carte:", err); });
+  }
 
   // Layer groups pour gérer les marqueurs et les lignes séparément
   // (on vide et recrée à chaque rafraîchissement)
@@ -318,6 +344,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
     if (view === "2d") {
       body.classList.add("view-2d");
+      chargeFond();
       document.getElementById("btn-2d").classList.add("active");
       document.getElementById("btn-3d").classList.remove("active");
       // Leaflet a besoin d'un invalidateSize quand son conteneur change de display

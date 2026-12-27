@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <!-- Monogramme Atnoflix : « A » rouge #E50914 sur fond #141414 (dérivé du wordmark).
+       Lettre dessinée en chemin pur, aucune dépendance à une police. -->
+  <rect width="512" height="512" fill="#141414"/>
+  <path fill="#E50914" fill-rule="evenodd"
+        d="M214 88 L298 88 L428 424 L340 424 L314 356 L198 356 L172 424 L84 424 Z
+           M256 172 L304 296 L208 296 Z"/>
+</svg>
